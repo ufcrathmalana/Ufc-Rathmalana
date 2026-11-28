@@ -273,4 +273,15 @@ input:focus{box-shadow:0 0 0 4px rgba(250,204,21,.45)}
   transform: translate(-50%, -50%) rotate(0deg) scale(1.08);
   opacity: 1;
 
+  /* Liquid Glass Card Effect */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 208, 0, 0.45);
+  border-radius: 16px;
+}
 
