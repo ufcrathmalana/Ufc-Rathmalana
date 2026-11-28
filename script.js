@@ -31,23 +31,11 @@ document.querySelectorAll("[data-goto]").forEach(a => a.addEventListener("click"
 if (location.hash === "#register") showTab("register");
 
 function say(form, text, ok) {
-  const m = form.querySelector(".msg");
+  const m = form ? form.querySelector(".msg") : null;
+  if (!m) return;
   m.className = "msg " + (ok ? "ok" : "err");
   m.textContent = text;
 }
-
-document.querySelectorAll("form[data-panel]").forEach(form => form.addEventListener("submit", e => {
-  e.preventDefault();
-  const d = Object.fromEntries(new FormData(form));
-  if (form.dataset.panel === "register") {
-    if (!/^[+\d][\d\s-]{6,}$/.test(d.phone)) return say(form, "Please enter a valid phone number.", false);
-    if (d.password.length < 8) return say(form, "Password must be at least 8 characters.", false);
-    if (d.password !== d.confirm) return say(form, "Passwords do not match.", false);
-  }
-  /* TODO: මෙතැනින් ඔබේ backend/API එකට data යවන්න (fetch("/api/..."))
-     Send the data to your backend here. Until then this is a front-end demo only. */
-  say(form, "Form looks good! (Demo only: connect a backend to save members and enable real login.)", true);
-}));
 
 /* =====================================================
    ANIMATIONS
@@ -114,18 +102,13 @@ document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("clic
   });
 }));
 
+/* =====================================================
+   GOOGLE SHEETS PORTAL (REGISTER & LOGIN)
+   ===================================================== */
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYjW0GvehtZUmYMLDYBfr2IlvuWFVfuoeWaFn9IIfbMKetEMqLs6jzTaTvfOfMTTe1ig/exec";
 
 const loginForm = document.querySelector('form[data-panel="login"]');
 const registerForm = document.querySelector('form[data-panel="register"]');
-
-function setFormMessage(form, text, type = "info") {
-  const msgEl = form ? form.querySelector(".msg") : null;
-  if (!msgEl) return;
-  msgEl.textContent = text;
-  msgEl.style.color =
-    type === "error" ? "#ff3b3b" : type === "success" ? "#ffd000" : "#e5e7eb";
-}
 
 // Register Form Handler
 if (registerForm) {
@@ -139,21 +122,26 @@ if (registerForm) {
     const confirmPassword = document.getElementById("r-pw2").value;
 
     if (!name || !email || !phone || !password || !confirmPassword) {
-      setFormMessage(registerForm, "Please fill in all fields.", "error");
+      say(registerForm, "Please fill in all fields.", false);
+      return;
+    }
+
+    if (!/^[+\d][\d\s-]{6,}$/.test(phone)) {
+      say(registerForm, "Please enter a valid phone number.", false);
       return;
     }
 
     if (password.length < 8) {
-      setFormMessage(registerForm, "Password must be at least 8 characters.", "error");
+      say(registerForm, "Password must be at least 8 characters.", false);
       return;
     }
 
     if (password !== confirmPassword) {
-      setFormMessage(registerForm, "Passwords do not match.", "error");
+      say(registerForm, "Passwords do not match.", false);
       return;
     }
 
-    setFormMessage(registerForm, "Submitting registration...", "info");
+    say(registerForm, "Submitting registration...", true);
 
     try {
       const response = await fetch(WEB_APP_URL, {
@@ -169,13 +157,13 @@ if (registerForm) {
 
       const result = await response.json();
       const isOk = result.status === "success";
-      setFormMessage(registerForm, result.message, isOk ? "success" : "error");
+      say(registerForm, result.message, isOk);
 
       if (isOk) {
         registerForm.reset();
       }
     } catch (err) {
-      setFormMessage(registerForm, "Network error. Please try again.", "error");
+      say(registerForm, "Network error. Please try again.", false);
     }
   });
 }
@@ -190,11 +178,11 @@ if (loginForm) {
     const remember = loginForm.querySelector('input[name="remember"]')?.checked || false;
 
     if (!emailOrUser || !password) {
-      setFormMessage(loginForm, "Please enter your email and password.", "error");
+      say(loginForm, "Please enter your email and password.", false);
       return;
     }
 
-    setFormMessage(loginForm, "Logging in...", "info");
+    say(loginForm, "Logging in...", true);
 
     try {
       const response = await fetch(WEB_APP_URL, {
@@ -208,7 +196,7 @@ if (loginForm) {
 
       const result = await response.json();
       const isOk = result.status === "success";
-      setFormMessage(loginForm, result.message, isOk ? "success" : "error");
+      say(loginForm, result.message, isOk);
 
       if (isOk) {
         const userSession = {
@@ -219,7 +207,7 @@ if (loginForm) {
         localStorage.setItem("ufcMemberSession", JSON.stringify(userSession));
       }
     } catch (err) {
-      setFormMessage(loginForm, "Network error. Please try again.", "error");
+      say(loginForm, "Network error. Please try again.", false);
     }
   });
 }
