@@ -29,62 +29,68 @@
             min-height: 100vh;
         }
 
-        /* Navbar */
-        .navbar {
+        /* Navbar matching main site */
+        header.site-header {
             background: linear-gradient(90deg, var(--primary-dark), var(--primary));
-            color: white;
-            padding: 14px 32px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            box-shadow: 0 4px 15px rgba(255, 16, 16, 0.22);
+            color: #fff;
             border-bottom: 2px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(255, 16, 16, 0.22);
             position: sticky;
             top: 0;
             z-index: 100;
         }
 
-        .navbar .brand {
-            font-size: 1.35rem;
+        .nav-wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            font-size: 1.25rem;
             font-weight: 800;
-            color: white;
+            color: #fff;
             text-decoration: none;
-            letter-spacing: 0.3px;
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             transition: transform 0.25s ease, color 0.25s ease;
         }
 
-        .navbar .brand span {
+        .brand span {
             color: var(--accent);
         }
 
-        .navbar .brand:hover {
+        .brand:hover {
             transform: scale(1.03);
             color: var(--accent);
         }
 
-        .navbar .nav-links {
+        nav.main-nav {
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
             gap: 6px;
+            flex-wrap: wrap;
         }
 
-        .navbar .nav-links a {
-            color: white;
+        nav.main-nav a {
+            color: #fff;
             text-decoration: none;
             padding: 7px 12px;
             border-radius: 8px;
-            font-size: 0.94rem;
+            font-size: 0.92rem;
             font-weight: 600;
-            position: relative;
             white-space: nowrap;
-            transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+            position: relative;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        .navbar .nav-links a::after {
+        nav.main-nav a::after {
             content: "";
             position: absolute;
             left: 12px;
@@ -97,29 +103,51 @@
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .navbar .nav-links a:hover {
+        nav.main-nav a:hover {
             color: var(--accent);
             background-color: rgba(255, 255, 255, 0.08);
         }
 
-        .navbar .nav-links a:hover::after {
+        nav.main-nav a:hover::after {
             transform: scaleX(1);
         }
 
-        .navbar .nav-links a.active {
+        nav.main-nav a.active {
             background-color: var(--accent);
             color: #1a1a1a;
             font-weight: 700;
         }
 
-        .navbar .nav-links a.active::after {
+        nav.main-nav a.active::after {
             display: none;
+        }
+
+        /* Mobile Hamburger Button (ඉරි තුන) */
+        .menu-btn {
+            display: none;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 208, 0, 0.5);
+            color: var(--accent);
+            font-size: 1.4rem;
+            line-height: 1;
+            padding: 6px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .menu-btn:active {
+            transform: scale(0.95);
         }
 
         /* Container & Card Entry Animation */
         .container {
             max-width: 600px;
-            margin: 48px auto;
+            margin: 44px auto;
             padding: 0 20px;
         }
 
@@ -311,18 +339,46 @@
             transform: translateY(0px) scale(0.99);
         }
 
-        @media (max-width: 768px) {
-            .navbar {
-                padding: 12px 16px;
-                gap: 10px;
+        /* Mobile View */
+        @media (max-width: 860px) {
+            .menu-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
             }
-            .navbar .nav-links {
+
+            nav.main-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
                 gap: 4px;
+                background: linear-gradient(180deg, var(--primary-dark), #8e1212);
+                padding: 12px 20px 16px;
+                border-bottom: 2px solid var(--accent);
+                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
             }
-            .navbar .nav-links a {
-                padding: 6px 9px;
-                font-size: 0.84rem;
+
+            nav.main-nav.open {
+                display: flex;
             }
+
+            nav.main-nav a {
+                padding: 10px 14px;
+                font-size: 0.98rem;
+            }
+
+            nav.main-nav a::after {
+                display: none;
+            }
+
+            .container {
+                margin: 28px auto;
+            }
+
             .profile-body {
                 padding: 22px 18px 26px;
             }
@@ -331,18 +387,23 @@
 </head>
 <body>
 
-    <nav class="navbar">
-        <a href="index.html" class="brand"><span>★</span> Unity For Children</a>
-        <div class="nav-links">
-            <a href="index.html">Home</a>
-            <a href="index.html#about">About &amp; Events</a>
-            <a href="portal.html">Member Portal</a>
-            <a href="index.html#register-gform">Register With G Form</a>
-            <a href="index.html#contact">Contact Us</a>
-            <a href="index.html#past-events">Past Events</a>
-            <a href="profile.html" class="active">Profile</a>
+    <header class="site-header">
+        <div class="nav-wrap">
+            <a href="index.html" class="brand"><span>★</span> Unity For Children</a>
+
+            <button class="menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+            <nav class="main-nav">
+                <a href="index.html">Home</a>
+                <a href="index.html#about">About &amp; Events</a>
+                <a href="portal.html">Member Portal</a>
+                <a href="index.html#register-gform">Register With G Form</a>
+                <a href="index.html#contact">Contact Us</a>
+                <a href="index.html#past-events">Past Events</a>
+                <a href="profile.html" class="active">Profile</a>
+            </nav>
         </div>
-    </nav>
+    </header>
 
     <div class="container">
         <div class="profile-card">
@@ -371,6 +432,26 @@
     </div>
 
     <script>
+        // Mobile hamburger menu toggle
+        const menuBtn = document.querySelector(".menu-btn");
+        const mainNav = document.querySelector("nav.main-nav");
+        if (menuBtn && mainNav) {
+            menuBtn.addEventListener("click", () => {
+                const isOpen = mainNav.classList.toggle("open");
+                menuBtn.setAttribute("aria-expanded", isOpen);
+                menuBtn.textContent = isOpen ? "✕" : "☰";
+            });
+
+            // Close menu when a link is clicked
+            mainNav.querySelectorAll("a").forEach(link => {
+                link.addEventListener("click", () => {
+                    mainNav.classList.remove("open");
+                    menuBtn.setAttribute("aria-expanded", "false");
+                    menuBtn.textContent = "☰";
+                });
+            });
+        }
+
         window.onload = function() {
             const rawMember = localStorage.getItem("ufc_member");
 
