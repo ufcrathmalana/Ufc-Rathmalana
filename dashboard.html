@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity For Children | Member Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="ufclogo.png">
+<style>
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  /* Liquid Glass Summary Cards */
+  .glass-stat {
+    position: relative;
+    padding: 22px 20px;
+    border-radius: 16px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.72),
+      rgba(255, 249, 230, 0.52)
+    );
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1.5px solid rgba(255, 208, 0, 0.65);
+    box-shadow:
+      0 10px 26px rgba(255, 16, 16, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .glass-stat:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 14px 30px rgba(255, 16, 16, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .glass-stat span {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #666;
+    margin-bottom: 6px;
+  }
+
+  .glass-stat b {
+    font-size: 1.65rem;
+    color: #b71c1c;
+  }
+
+  /* Liquid Glass Main Table Panel */
+  .glass-panel {
+    border-radius: 18px;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(175%);
+    -webkit-backdrop-filter: blur(18px) saturate(175%);
+    border: 1.5px solid rgba(255, 16, 16, 0.18);
+    border-top: 5px solid #FF1010;
+    box-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .dash-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .dash-toolbar h2 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .dash-search {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 16, 16, 0.25);
+    background: rgba(255, 255, 255, 0.85);
+    font-size: 0.94rem;
+    min-width: 240px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .dash-search:focus {
+    border-color: #FF1010;
+    box-shadow: 0 0 0 3px rgba(255, 208, 0, 0.35);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .member-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .member-table th {
+    background: linear-gradient(90deg, #FF1010, #b71c1c);
+    color: #fff;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .member-table th:first-child { border-top-left-radius: 10px; }
+  .member-table th:last-child { border-top-right-radius: 10px; }
+
+  .member-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    font-size: 0.96rem;
+    color: #222;
+  }
+
+  .member-table tr:hover td {
+    background: rgba(255, 208, 0, 0.14);
+  }
+
+  .member-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+
+  .mini-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #FFD000;
+    color: #7f0000;
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .status-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(255, 208, 0, 0.3);
+    color: #1f1f1f;
+    border: 1px solid #e0b200;
+  }
+
+  .status-you {
+    background: #FF1010;
+    color: #fff;
+    border-color: #FF1010;
+    margin-left: 6px;
+  }
+
+  @media (max-width: 768px) {
+    .dash-grid {
+      grid-template-columns: 1fr;
+    }
+    .dash-search {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">[Society Name]</span></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">
+      <span class="menu-icon icon-menu">☰</span>
+      <span class="menu-icon icon-close">✕</span>
+    </button>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About &amp; Events</a></li>
+        <li><a href="portal.html">Member Portal</a></li>
+        <li><a href="https://forms.gle/MLoTQ1yiLUc4VQkbA" target="_blank" rel="noopener">Register With G Form</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+        <li><a href="past.html">Past Events</a></li>
+        <li><a href="profile.html">Profile</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">Community Overview</span>
+      <h1>Member <em>Dashboard</em></h1>
+      <p>Active registered members of <span class="society-name">Unity For Children</span>.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="dash-grid">
+        <div class="glass-stat">
+          <span>Registered Members</span>
+          <b id="totalMembersCount">...</b>
+        </div>
+        <div class="glass-stat">
+          <span>Logged In As</span>
+          <b id="currentMemberName" style="font-size:1.25rem;">Guest</b>
+        </div>
+        <div class="glass-stat">
+          <span>Society Status</span>
+          <b style="font-size:1.25rem;">Active · 2026</b>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="dash-toolbar">
+          <h2>Registered Members Directory</h2>
+          <input type="text" id="memberSearch" class="dash-search" placeholder="Search member by name...">
+        </div>
+
+        <div class="table-wrap">
+          <table class="member-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Member Name</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody">
+              <tr>
+                <td colspan="3" style="text-align:center; padding:24px; color:#666;">Loading members...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container row">
+    <div><b class="society-name">[Society Name]</b><br>Rathmalana East, Kothalawala Pura<br>ufcrathmalana@gmail.com · +94 000 0000</div>
+    <div>© <span class="year"></span> <span class="society-name">[Society Name]</span>. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+  let allMembers = [];
+  let currentUserEmail = "";
+
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  (function loadCurrentUser() {
+    try {
+      const raw = localStorage.getItem("ufc_member");
+      if (raw) {
+        const user = JSON.parse(raw);
+        if (user && user.name) {
+          document.getElementById("currentMemberName").textContent = user.name;
+          currentUserEmail = (user.email || "").toLowerCase();
+        }
+      }
+    } catch (e) {}
+  })();
+
+  function renderMembers(list) {
+    const tbody = document.getElementById("membersTableBody");
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px; color:#666;">No members found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((m, idx) => {
+      const initial = escapeHtml((m.name || "M").trim().charAt(0).toUpperCase());
+      const isYou = currentUserEmail && m.email && m.email.toLowerCase() === currentUserEmail;
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>
+            <div class="member-pill">
+              <span class="mini-avatar">${initial}</span>
+              <span>${escapeHtml(m.name)}</span>
+            </div>
+          </td>
+          <td>
+            <span class="status-tag">Active Member</span>
+            ${isYou ? '<span class="status-tag status-you">You</span>' : ''}
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function fetchMembers() {
+    const tbody = document.getElementById("membersTableBody");
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "get_members" })
+      });
+      if (!res.ok) throw new Error("Request failed");
+      const data = await res.json();
+
+      if (data.status === "success" && Array.isArray(data.members)) {
+        allMembers = data.members;
+        document.getElementById("totalMembersCount").textContent = allMembers.length;
+        renderMembers(allMembers);
+      } else {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px; color:#b71c1c;">Unable to load member list.</td></tr>`;
+      }
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px; color:#b71c1c;">Network error loading members.</td></tr>`;
+    }
+  }
+
+  document.getElementById("memberSearch").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = allMembers.filter(m => (m.name || "").toLowerCase().includes(q));
+    renderMembers(filtered);
+  });
+
+  fetchMembers();
+</script>
+</body>
+</html>
