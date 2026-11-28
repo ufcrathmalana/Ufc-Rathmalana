@@ -1,491 +1,225 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Member Profile | Unity For Children</title>
-    <style>
-        :root {
-            --primary: #FF1010;
-            --primary-dark: #b71c1c;
-            --accent: #FFD000;
-            --bg-light: #f4f4f9;
-            --text-dark: #222;
-            --text-muted: #666;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity For Children | Member Profile</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="ufclogo.png">
+<style>
+  .profile-wrap {
+    max-width: 620px;
+    margin: 0 auto;
+  }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+  .profile-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    border-top: 5px solid #FF1010;
+  }
 
-        body {
-            background: radial-gradient(circle at top right, rgba(255, 208, 0, 0.14), transparent 45%),
-                        radial-gradient(circle at bottom left, rgba(255, 16, 16, 0.12), transparent 50%),
-                        var(--bg-light);
-            color: var(--text-dark);
-            min-height: 100vh;
-        }
+  .profile-head {
+    background: linear-gradient(135deg, #FF1010, #b71c1c);
+    color: #fff;
+    padding: 32px 24px 26px;
+    text-align: center;
+  }
 
-        /* Navbar matching main site */
-        header.site-header {
-            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
-            color: #fff;
-            border-bottom: 2px solid var(--accent);
-            box-shadow: 0 4px 15px rgba(255, 16, 16, 0.22);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+  @keyframes avatarFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
 
-        .nav-wrap {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 12px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
+  .profile-avatar {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: #FFD000;
+    color: #7f0000;
+    font-size: 2rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    animation: avatarFloat 3.4s ease-in-out infinite;
+    transition: transform 0.25s ease;
+  }
 
-        .brand {
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: #fff;
-            text-decoration: none;
-            white-space: nowrap;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: transform 0.25s ease, color 0.25s ease;
-        }
+  .profile-avatar:hover {
+    transform: scale(1.07);
+  }
 
-        .brand span {
-            color: var(--accent);
-        }
+  .profile-head h1 {
+    margin: 0 0 6px;
+    font-size: 1.6rem;
+    color: #fff;
+  }
 
-        .brand:hover {
-            transform: scale(1.03);
-            color: var(--accent);
-        }
+  .profile-badge {
+    display: inline-block;
+    background: #FFD000;
+    color: #1a1a1a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
 
-        nav.main-nav {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
+  .profile-body {
+    padding: 26px;
+  }
 
-        nav.main-nav a {
-            color: #fff;
-            text-decoration: none;
-            padding: 7px 12px;
-            border-radius: 8px;
-            font-size: 0.92rem;
-            font-weight: 600;
-            white-space: nowrap;
-            position: relative;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
+  .profile-row {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fafafa;
+    border-left: 3px solid transparent;
+    margin-bottom: 14px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
 
-        nav.main-nav a::after {
-            content: "";
-            position: absolute;
-            left: 12px;
-            right: 12px;
-            bottom: 3px;
-            height: 2px;
-            background-color: var(--accent);
-            transform: scaleX(0);
-            transform-origin: center;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+  .profile-row:hover {
+    background: #fff9e6;
+    border-left-color: #FFD000;
+    transform: translateX(4px);
+  }
 
-        nav.main-nav a:hover {
-            color: var(--accent);
-            background-color: rgba(255, 255, 255, 0.08);
-        }
+  .profile-label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #666;
+    margin-bottom: 4px;
+  }
 
-        nav.main-nav a:hover::after {
-            transform: scaleX(1);
-        }
+  .profile-val {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #222;
+    word-break: break-word;
+  }
 
-        nav.main-nav a.active {
-            background-color: var(--accent);
-            color: #1a1a1a;
-            font-weight: 700;
-        }
+  .profile-actions {
+    margin-top: 18px;
+  }
 
-        nav.main-nav a.active::after {
-            display: none;
-        }
-
-        /* Mobile Hamburger Button (ඉරි තුන) */
-        .menu-btn {
-            display: none;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 208, 0, 0.5);
-            color: var(--accent);
-            font-size: 1.4rem;
-            line-height: 1;
-            padding: 6px 11px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .menu-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .menu-btn:active {
-            transform: scale(0.95);
-        }
-
-        /* Container & Card Entry Animation */
-        .container {
-            max-width: 600px;
-            margin: 44px auto;
-            padding: 0 20px;
-        }
-
-        @keyframes cardEnter {
-            0% {
-                opacity: 0;
-                transform: translateY(28px) scale(0.97);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .profile-card {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.09);
-            overflow: hidden;
-            border-top: 6px solid var(--primary);
-            animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .profile-header {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            padding: 34px 20px 28px;
-            text-align: center;
-            position: relative;
-        }
-
-        /* Avatar Float & Hover */
-        @keyframes floatSlow {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-6px);
-            }
-        }
-
-        .avatar {
-            width: 84px;
-            height: 84px;
-            background-color: var(--accent);
-            color: var(--primary-dark);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.2rem;
-            font-weight: 800;
-            margin: 0 auto 14px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-            animation: floatSlow 3.4s ease-in-out infinite;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-            cursor: default;
-        }
-
-        .avatar:hover {
-            transform: scale(1.08) translateY(-4px);
-            box-shadow: 0 0 0 6px rgba(255, 208, 0, 0.35), 0 10px 22px rgba(0, 0, 0, 0.25);
-        }
-
-        .profile-header h2 {
-            margin-bottom: 6px;
-            font-size: 1.65rem;
-            font-weight: 700;
-        }
-
-        /* Badge Pulse */
-        @keyframes softPulse {
-            0%, 100% {
-                box-shadow: 0 0 0 0 rgba(255, 208, 0, 0.6);
-            }
-            50% {
-                box-shadow: 0 0 0 8px rgba(255, 208, 0, 0);
-            }
-        }
-
-        .badge {
-            background-color: var(--accent);
-            color: #1f1f1f;
-            padding: 5px 14px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            display: inline-block;
-            margin-top: 6px;
-            animation: softPulse 2.4s infinite;
-        }
-
-        /* Body & Info Rows */
-        .profile-body {
-            padding: 28px 30px 32px;
-        }
-
-        @keyframes rowReveal {
-            from {
-                opacity: 0;
-                transform: translateX(-12px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .info-group {
-            margin-bottom: 16px;
-            padding: 12px 14px;
-            border-radius: 10px;
-            background-color: #fafafa;
-            border-left: 3px solid transparent;
-            transition: all 0.25s ease;
-            animation: rowReveal 0.55s ease both;
-        }
-
-        .info-group:nth-child(1) { animation-delay: 0.15s; }
-        .info-group:nth-child(2) { animation-delay: 0.25s; }
-        .info-group:nth-child(3) { animation-delay: 0.35s; }
-
-        .info-group:hover {
-            background-color: #fff9e6;
-            border-left-color: var(--accent);
-            transform: translateX(5px);
-        }
-
-        .info-label {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.7px;
-            margin-bottom: 4px;
-            font-weight: 600;
-        }
-
-        .info-value {
-            font-size: 1.08rem;
-            font-weight: 600;
-            color: var(--text-dark);
-            word-break: break-word;
-        }
-
-        /* Logout Button with Shine Sweep */
-        .logout-btn {
-            width: 100%;
-            padding: 13px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            margin-top: 14px;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-            animation: rowReveal 0.55s ease 0.45s both;
-        }
-
-        .logout-btn::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(
-                120deg,
-                transparent,
-                rgba(255, 255, 255, 0.35),
-                transparent
-            );
-            transition: left 0.55s ease;
-        }
-
-        .logout-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(255, 16, 16, 0.3);
-        }
-
-        .logout-btn:hover::before {
-            left: 130%;
-        }
-
-        .logout-btn:active {
-            transform: translateY(0px) scale(0.99);
-        }
-
-        /* Mobile View */
-        @media (max-width: 860px) {
-            .menu-btn {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-            }
-
-            nav.main-nav {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                right: 0;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 4px;
-                background: linear-gradient(180deg, var(--primary-dark), #8e1212);
-                padding: 12px 20px 16px;
-                border-bottom: 2px solid var(--accent);
-                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
-            }
-
-            nav.main-nav.open {
-                display: flex;
-            }
-
-            nav.main-nav a {
-                padding: 10px 14px;
-                font-size: 0.98rem;
-            }
-
-            nav.main-nav a::after {
-                display: none;
-            }
-
-            .container {
-                margin: 28px auto;
-            }
-
-            .profile-body {
-                padding: 22px 18px 26px;
-            }
-        }
-    </style>
+  .profile-actions .btn {
+    width: 100%;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+  }
+</style>
 </head>
 <body>
+<header>
+  <div class="container nav">
+    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">[Society Name]</span></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">
+      <span class="menu-icon icon-menu">☰</span>
+      <span class="menu-icon icon-close">✕</span>
+    </button>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About &amp; Events</a></li>
+        <li><a href="portal.html">Member Portal</a></li>
+        <li><a href="https://forms.gle/MLoTQ1yiLUc4VQkbA">Register With G Form</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+        <li><a href="past.html">Past Events</a></li>
+        <li><a href="profile.html" class="active">Profile</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 
-    <header class="site-header">
-        <div class="nav-wrap">
-            <a href="index.html" class="brand"><span>★</span> Unity For Children</a>
-
-            <button class="menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-
-            <nav class="main-nav">
-                <a href="index.html">Home</a>
-                <a href="index.html#about">About &amp; Events</a>
-                <a href="portal.html">Member Portal</a>
-                <a href="index.html#register-gform">Register With G Form</a>
-                <a href="index.html#contact">Contact Us</a>
-                <a href="index.html#past-events">Past Events</a>
-                <a href="profile.html" class="active">Profile</a>
-            </nav>
+<main>
+  <section>
+    <div class="container profile-wrap">
+      <div class="profile-card reveal">
+        <div class="profile-head">
+          <div class="profile-avatar" id="userAvatar">U</div>
+          <h1 id="displayName">Loading...</h1>
+          <span class="profile-badge">Active Member</span>
         </div>
-    </header>
-
-    <div class="container">
-        <div class="profile-card">
-            <div class="profile-header">
-                <div class="avatar" id="userAvatar">U</div>
-                <h2 id="displayName">Loading...</h2>
-                <span class="badge">Active Member</span>
-            </div>
-            <div class="profile-body">
-                <div class="info-group">
-                    <div class="info-label">Full Name</div>
-                    <div class="info-value" id="userName">-</div>
-                </div>
-                <div class="info-group">
-                    <div class="info-label">Email Address</div>
-                    <div class="info-value" id="userEmail">-</div>
-                </div>
-                <div class="info-group">
-                    <div class="info-label">Phone Number</div>
-                    <div class="info-value" id="userPhone">-</div>
-                </div>
-
-                <button class="logout-btn" onclick="logoutUser()">Log Out</button>
-            </div>
+        <div class="profile-body">
+          <div class="profile-row">
+            <span class="profile-label">Full Name</span>
+            <span class="profile-val" id="userName">-</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Email Address</span>
+            <span class="profile-val" id="userEmail">-</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Phone Number</span>
+            <span class="profile-val" id="userPhone">-</span>
+          </div>
+          <div class="profile-actions">
+            <button type="button" class="btn btn-red" onclick="logoutUser()">Log Out</button>
+          </div>
         </div>
+      </div>
     </div>
+  </section>
+</main>
 
-    <script>
-        // Mobile hamburger menu toggle
-        const menuBtn = document.querySelector(".menu-btn");
-        const mainNav = document.querySelector("nav.main-nav");
-        if (menuBtn && mainNav) {
-            menuBtn.addEventListener("click", () => {
-                const isOpen = mainNav.classList.toggle("open");
-                menuBtn.setAttribute("aria-expanded", isOpen);
-                menuBtn.textContent = isOpen ? "✕" : "☰";
-            });
+<footer>
+  <div class="container row">
+    <div><b class="society-name">[Society Name]</b><br>Rathmalana East,Kothalawala pura<br>ufcrathmalana@gmai.com ·+94 000 0000</div>
+    <div>© <span class="year"></span> <span class="society-name">[Society Name]</span>. All rights reserved.</div>
+  </div>
+</footer>
 
-            // Close menu when a link is clicked
-            mainNav.querySelectorAll("a").forEach(link => {
-                link.addEventListener("click", () => {
-                    mainNav.classList.remove("open");
-                    menuBtn.setAttribute("aria-expanded", "false");
-                    menuBtn.textContent = "☰";
-                });
-            });
-        }
+<script src="script.js"></script>
+<script>
+  (function initProfilePage() {
+    const rawMember = localStorage.getItem("ufc_member");
 
-        window.onload = function() {
-            const rawMember = localStorage.getItem("ufc_member");
+    if (!rawMember) {
+      window.location.replace("portal.html");
+      return;
+    }
 
-            if (!rawMember) {
-                window.location.href = "portal.html";
-                return;
-            }
+    try {
+      const user = JSON.parse(rawMember);
+      if (!user || (!user.name && !user.email)) {
+        localStorage.removeItem("ufc_member");
+        window.location.replace("portal.html");
+        return;
+      }
 
-            try {
-                const loggedInUser = JSON.parse(rawMember);
-                if (!loggedInUser || (!loggedInUser.name && !loggedInUser.email)) {
-                    localStorage.removeItem("ufc_member");
-                    window.location.href = "portal.html";
-                    return;
-                }
+      document.getElementById("displayName").textContent = user.name || "Member";
+      document.getElementById("userName").textContent = user.name || "N/A";
+      document.getElementById("userEmail").textContent = user.email || "N/A";
+      document.getElementById("userPhone").textContent = user.phone || "Not Provided";
 
-                document.getElementById("displayName").textContent = loggedInUser.name || "Member";
-                document.getElementById("userName").textContent = loggedInUser.name || "N/A";
-                document.getElementById("userEmail").textContent = loggedInUser.email || "N/A";
-                document.getElementById("userPhone").textContent = loggedInUser.phone || "Not Provided";
+      const initialSource = user.name || user.email || "U";
+      document.getElementById("userAvatar").textContent = initialSource.trim().charAt(0).toUpperCase();
 
-                const initialSource = loggedInUser.name || loggedInUser.email || "U";
-                document.getElementById("userAvatar").textContent = initialSource.trim().charAt(0).toUpperCase();
-            } catch (e) {
-                localStorage.removeItem("ufc_member");
-                window.location.href = "portal.html";
-            }
-        };
+      const card = document.querySelector(".profile-card");
+      if (card) {
+        requestAnimationFrame(() => card.classList.add("in-view"));
+      }
+    } catch (err) {
+      localStorage.removeItem("ufc_member");
+      window.location.replace("portal.html");
+    }
+  })();
 
-        function logoutUser() {
-            localStorage.removeItem("ufc_member");
-            window.location.href = "portal.html";
-        }
-    </script>
-
+  function logoutUser() {
+    localStorage.removeItem("ufc_member");
+    if (typeof syncAuthNav === "function") {
+      syncAuthNav();
+    }
+    window.location.replace("portal.html");
+  }
+</script>
 </body>
 </html>
