@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Past Events | UFC</title>
+  <link rel="icon" type="image/png" href="ufclogo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .pe-body {
+      background-color: #101216;
+      color: #f4f6f8;
+      margin: 0;
+    }
+
+    .pe-hero {
+      padding: 56px 20px 32px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(255, 16, 16, 0.12), transparent);
+    }
+
+    .pe-hero h1 {
+      margin: 0 0 10px;
+      font-size: 2.4rem;
+    }
+
+    .pe-hero p {
+      margin: 0 auto;
+      max-width: 600px;
+      color: #b5becb;
+    }
+
+    .pe-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    .pe-section {
+      margin-bottom: 52px;
+    }
+
+    .pe-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .pe-title-row h2 {
+      margin: 0;
+      color: #ffd000;
+      font-size: 1.6rem;
+    }
+
+    .pe-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: rgba(255, 16, 16, 0.18);
+      border: 1px solid #ffd000;
+      color: #ffffff;
+    }
+
+    .pe-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .pe-card {
+      background: #181c23;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .pe-card:hover {
+      transform: translateY(-5px);
+      border-color: #ffd000;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .pe-card img {
+      display: block;
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+    }
+
+    .pe-caption {
+      padding: 14px 16px;
+      color: #d0d7e2;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 768px) {
+      .pe-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pe-card img {
+        height: 230px;
+      }
+    }
+  </style>
+</head>
+<body class="pe-body">
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="ufclogo.png" alt="UFC Logo" class="brand-logo" />
+        <span>UFC</span>
+      </a>
+      <button class="menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+        <span class="menu-icon">☰</span>
+      </button>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="past-events.html" class="active">Past Events</a>
+        <a href="portal.html">Portal</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="pe-hero">
+      <h1>Past Events</h1>
+      <p>Memories and highlights from Crick 26' and Trip Trinco 26'.</p>
+    </section>
+
+    <div class="pe-container">
+      <section class="pe-section">
+        <div class="pe-title-row">
+          <h2>Crick 26'</h2>
+          <span class="pe-badge">2 Photos</span>
+        </div>
+        <div class="pe-grid">
+          <figure class="pe-card">
+            <img src="Crick%2026%27.jpeg" alt="Crick 26 photo 1" />
+            <figcaption class="pe-caption">Crick 26' — Photo 1</figcaption>
+          </figure>
+          <figure class="pe-card">
+            <img src="Crick%2026%27%20%282%29.jpeg" alt="Crick 26 photo 2" />
+            <figcaption class="pe-caption">Crick 26' — Photo 2</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pe-section">
+        <div class="pe-title-row">
+          <h2>Trip Trinco 26'</h2>
+          <span class="pe-badge">2 Photos</span>
+        </div>
+        <div class="pe-grid">
+          <figure class="pe-card">
+            <img src="Trip%20Trinco%2026%27.jpeg" alt="Trip Trinco 26 photo 1" />
+            <figcaption class="pe-caption">Trip Trinco 26' — Photo 1</figcaption>
+          </figure>
+          <figure class="pe-card">
+            <img src="Trip%20Trinco%2026%27%20%282%29.jpeg" alt="Trip Trinco 26 photo 2" />
+            <figcaption class="pe-caption">Trip Trinco 26' — Photo 2</figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
