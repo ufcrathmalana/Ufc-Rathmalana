@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Society Name] | Member Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">[Society Name]</span></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html" >Home</a></li>
+        <li><a href="about.html" >About &amp; Events</a></li>
+        <li><a href="portal.html" class="active">Member Portal</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero page-hero">
+  <div class="container">
+    <span class="eyebrow">Member Portal</span>
+    <h1>Welcome <em>back</em></h1>
+    <p>Log in to your account, or apply to join <span class="society-name">[Society Name]</span>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="auth">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="login" aria-selected="true">Log In</button>
+        <button class="tab" role="tab" data-tab="register" aria-selected="false">Register</button>
+      </div>
+
+      <form data-panel="login" novalidate>
+        <label for="l-id">Email or username</label>
+        <input id="l-id" name="id" type="text" autocomplete="username" required>
+        <label for="l-pw">Password</label>
+        <input id="l-pw" name="password" type="password" autocomplete="current-password" required>
+        <label class="check"><input type="checkbox" name="remember"> Remember me</label>
+        <button class="btn btn-red" type="submit">Log In</button>
+        <div class="msg" role="status"></div>
+        <p class="small">Not a member yet? <a href="#register" data-goto="register">Register here</a></p>
+      </form>
+
+      <form data-panel="register" class="hidden" novalidate>
+        <label for="r-name">Full name</label>
+        <input id="r-name" name="name" type="text" autocomplete="name" required>
+        <label for="r-email">Email</label>
+        <input id="r-email" name="email" type="email" autocomplete="email" required>
+        <label for="r-phone">Phone number</label>
+        <input id="r-phone" name="phone" type="tel" autocomplete="tel" placeholder="+00 000 000 000" required>
+        <label for="r-pw">Password (min. 8 characters)</label>
+        <input id="r-pw" name="password" type="password" autocomplete="new-password" required>
+        <label for="r-pw2">Confirm password</label>
+        <input id="r-pw2" name="confirm" type="password" autocomplete="new-password" required>
+        <button class="btn btn-yel" type="submit">Apply for Membership</button>
+        <div class="msg" role="status"></div>
+        <p class="small">Already a member? <a href="#login" data-goto="login">Log in</a></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="container row">
+    <div><b class="society-name">[Society Name]</b><br>123 Community Street, Your City<br>info@example.com · +00 000 000 000</div>
+    <div>© <span class="year"></span> <span class="society-name">[Society Name]</span>. All rights reserved.</div>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
