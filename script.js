@@ -113,3 +113,113 @@ document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("clic
     if (!el.classList.contains("hidden")) { void el.offsetWidth; el.classList.add("pop"); }
   });
 }));
+
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYjW0GvehtZUmYMLDYBfr2IlvuWFVfuoeWaFn9IIfbMKetEMqLs6jzTaTvfOfMTTe1ig/exec";
+
+const loginForm = document.querySelector('form[data-panel="login"]');
+const registerForm = document.querySelector('form[data-panel="register"]');
+
+function setFormMessage(form, text, type = "info") {
+  const msgEl = form ? form.querySelector(".msg") : null;
+  if (!msgEl) return;
+  msgEl.textContent = text;
+  msgEl.style.color =
+    type === "error" ? "#ff3b3b" : type === "success" ? "#ffd000" : "#e5e7eb";
+}
+
+// Register Form Handler
+if (registerForm) {
+  registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("r-name").value.trim();
+    const email = document.getElementById("r-email").value.trim();
+    const phone = document.getElementById("r-phone").value.trim();
+    const password = document.getElementById("r-pw").value;
+    const confirmPassword = document.getElementById("r-pw2").value;
+
+    if (!name || !email || !phone || !password || !confirmPassword) {
+      setFormMessage(registerForm, "Please fill in all fields.", "error");
+      return;
+    }
+
+    if (password.length < 8) {
+      setFormMessage(registerForm, "Password must be at least 8 characters.", "error");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setFormMessage(registerForm, "Passwords do not match.", "error");
+      return;
+    }
+
+    setFormMessage(registerForm, "Submitting registration...", "info");
+
+    try {
+      const response = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "register",
+          name,
+          email,
+          phone,
+          password
+        })
+      });
+
+      const result = await response.json();
+      const isOk = result.status === "success";
+      setFormMessage(registerForm, result.message, isOk ? "success" : "error");
+
+      if (isOk) {
+        registerForm.reset();
+      }
+    } catch (err) {
+      setFormMessage(registerForm, "Network error. Please try again.", "error");
+    }
+  });
+}
+
+// Login Form Handler
+if (loginForm) {
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const emailOrUser = document.getElementById("l-id").value.trim();
+    const password = document.getElementById("l-pw").value;
+    const remember = loginForm.querySelector('input[name="remember"]')?.checked || false;
+
+    if (!emailOrUser || !password) {
+      setFormMessage(loginForm, "Please enter your email and password.", "error");
+      return;
+    }
+
+    setFormMessage(loginForm, "Logging in...", "info");
+
+    try {
+      const response = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "login",
+          email: emailOrUser,
+          password
+        })
+      });
+
+      const result = await response.json();
+      const isOk = result.status === "success";
+      setFormMessage(loginForm, result.message, isOk ? "success" : "error");
+
+      if (isOk) {
+        const userSession = {
+          name: result.name,
+          email: emailOrUser,
+          remember
+        };
+        localStorage.setItem("ufcMemberSession", JSON.stringify(userSession));
+      }
+    } catch (err) {
+      setFormMessage(loginForm, "Network error. Please try again.", "error");
+    }
+  });
+}
