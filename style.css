@@ -616,3 +616,89 @@ body .d-seg{background:rgba(254,249,195,.55);backdrop-filter:blur(8px);-webkit-b
   .card,.stat,.notice,.auth{background:rgba(255,255,255,.92)}
   body .d-panel{background:rgba(255,255,255,.95)}
 }
+
+/* =====================================================
+   FLOATING ADMIN BUTTON (admin email එකෙන් login වුණාම)
+   ===================================================== */
+.admin-fab{
+  position:fixed;right:22px;bottom:24px;z-index:999;
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 20px;border-radius:999px;text-decoration:none;
+  font-weight:700;font-size:.95rem;color:#5c1010;
+  background:linear-gradient(135deg,rgba(250,204,21,.9),rgba(234,179,8,.78));
+  backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);
+  border:1.5px solid rgba(255,255,255,.75);
+  box-shadow:0 12px 30px rgba(234,179,8,.38),0 4px 12px rgba(0,0,0,.16),inset 0 1.5px 1px rgba(255,255,255,.7),inset 0 -2px 6px rgba(185,28,28,.18);
+  overflow:hidden;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;
+  animation:fabIn .7s cubic-bezier(.34,1.56,.64,1) 1.2s backwards;
+}
+/* Dashboard බටන් එක තියෙනවා නම් ඒකට උඩින් */
+.dashboard-fab ~ .admin-fab{bottom:88px}
+.admin-fab::before{
+  content:"";position:absolute;top:0;left:-110%;width:65%;height:100%;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.6),transparent);
+  transition:left .6s ease;
+}
+.admin-fab:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 16px 36px rgba(234,179,8,.5),0 0 0 4px rgba(185,28,28,.2),inset 0 1.5px 1px rgba(255,255,255,.8)}
+.admin-fab:hover::before{left:140%}
+.admin-fab:active{transform:translateY(-1px) scale(.98)}
+.admin-fab .fab-icon{
+  width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:.95rem;background:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+@media(max-width:600px){
+  .admin-fab{right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));padding:11px 16px;font-size:.88rem}
+  .dashboard-fab ~ .admin-fab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+
+/* =====================================================
+   FLUID GLASS: CURSOR / TOUCH INTERACTIONS
+   ===================================================== */
+
+/* background blobs cursor එකට අනුව ගමන් කරනවා (parallax) */
+body::before{translate:calc(var(--px,0) * -70px) calc(var(--py,0) * -70px);transition:translate 1s cubic-bezier(.2,.7,.2,1)}
+body::after{translate:calc(var(--px,0) * 90px) calc(var(--py,0) * 90px);transition:translate 1.2s cubic-bezier(.2,.7,.2,1)}
+
+/* cursor එක පස්සෙන් ගලන liquid trail (goo) - content පිටුපසින් */
+.fluid-trail{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;filter:url(#ufc-goo)}
+.fluid-trail i{position:absolute;left:0;top:0;border-radius:50%;will-change:transform}
+
+/* cursor glass lens */
+.fluid-lens{
+  position:fixed;left:0;top:0;width:84px;height:84px;border-radius:50%;
+  pointer-events:none;z-index:998;opacity:0;will-change:transform;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,.08) 45%,rgba(250,204,21,.14) 70%,rgba(239,68,68,.1));
+  border:1.5px solid rgba(255,255,255,.7);
+  box-shadow:0 10px 30px rgba(127,29,29,.22),inset 0 2px 3px rgba(255,255,255,.8),inset 0 -6px 14px rgba(250,204,21,.3);
+  backdrop-filter:saturate(1.7) brightness(1.1) contrast(1.04);
+  -webkit-backdrop-filter:saturate(1.7) brightness(1.1) contrast(1.04);
+  transition:opacity .35s ease,width .3s cubic-bezier(.34,1.56,.64,1),height .3s cubic-bezier(.34,1.56,.64,1);
+}
+.fluid-lens.show{opacity:1}
+.fluid-lens.big{width:116px;height:116px}
+
+/* click / tap liquid ripple */
+.fluid-ripple{
+  position:fixed;z-index:997;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:none;
+  border:2px solid rgba(250,204,21,.95);
+  background:radial-gradient(circle,rgba(255,255,255,.55),rgba(239,68,68,.14) 60%,transparent 72%);
+  animation:fluidRipple .85s cubic-bezier(.2,.7,.2,1) forwards;
+}
+@keyframes fluidRipple{0%{transform:scale(.4);opacity:.95}100%{transform:scale(9);opacity:0}}
+
+/* glass surfaces මත cursor එක පස්සෙන් එන ආලෝකය (spotlight) */
+.d-stat,body .d-panel,.a-panel{position:relative}
+.card::after,.stat::after,.notice::after,.auth::after,
+.d-stat::after,.d-card::after,body .d-panel::after,.a-panel::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle 150px at var(--sx,50%) var(--sy,50%),rgba(255,255,255,.8),rgba(250,204,21,.22) 45%,transparent 72%);
+  opacity:0;transition:opacity .35s ease;
+}
+.card:hover::after,.stat:hover::after,.notice:hover::after,.auth:hover::after,
+.d-stat:hover::after,.d-card:hover::after,body .d-panel:hover::after,.a-panel:hover::after{opacity:.85}
+
+/* phone එකේ (touch) trail සහ lens නැහැ, blur අඩුයි */
+@media (hover:none){
+  .fluid-trail,.fluid-lens{display:none}
+}
