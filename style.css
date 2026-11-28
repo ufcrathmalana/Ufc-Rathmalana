@@ -273,15 +273,4 @@ input:focus{box-shadow:0 0 0 4px rgba(250,204,21,.45)}
   transform: translate(-50%, -50%) rotate(0deg) scale(1.08);
   opacity: 1;
 
-.local-video {
-  width: 100%;
-  max-width: 720px;
-  aspect-ratio: 16 / 9;
-  display: block;
-  margin: 20px auto;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 208, 0, 0.35);
-  background: #141820;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
-  object-fit: cover;
-}
+
