@@ -260,3 +260,24 @@ if (loginForm) {
     }
   });
 }
+if (data.action === "get_members") {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const rows = sheet.getDataRange().getValues();
+  const members = [];
+
+  // Row 0 headers නම් i = 1 සිට පටන් ගන්නවා
+  for (let i = 1; i < rows.length; i++) {
+    const name = rows[i][0];   // Column A: Name
+    const email = rows[i][1];  // Column B: Email
+    if (name) {
+      members.push({
+        name: String(name).trim(),
+        email: email ? String(email).trim() : ""
+      });
+    }
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "success", members: members }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
