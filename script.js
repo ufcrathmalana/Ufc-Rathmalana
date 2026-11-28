@@ -384,28 +384,20 @@ if (loginForm) {
 })();
 
 /* =====================================================
-   FLUID GLASS SCENE (desktop cursor + phone touch)
-   - ඇඟිල්ල / cursor එක පස්සෙන් ගලන liquid trail (goo effect)
-   - ඇඟිල්ලට උඩින් පාවෙන glass lens බබලක් (වේගයට අනුව දිග ඇදෙනවා)
-   - Background blobs ඇඟිල්ලට, scroll එකට, phone එක ඇල කිරීමට අනුව ගලනවා
-   - Cards මත ආලෝකයක් පස්සෙන් එනවා
-   - Click / tap කළාම liquid ripple එකක්
+   LIQUID GLASS SCENE
+   - Desktop / laptop: cursor එක පස්සෙන් ගලන liquid trail + glass lens
+   - Phone: වෙනම scene එකක් (scroll එකට ඉහළින් පහළින් ගලන දිය රැල්ල,
+     උඩට පාවෙන glass බුබුළු, තට්ටු කළාම jelly effect, ඇල කළාම blobs ගලනවා)
    ===================================================== */
-(function fluidScene() {
+(function liquidScene() {
   if (reduceMotion) return;
 
   const root = document.documentElement;
-  const coarse = window.matchMedia("(pointer: coarse)").matches; // phone / tablet
+  const isPhone = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
   const SPOT = ".card,.stat,.notice,.auth,.d-stat,.d-card,.d-panel,.a-panel";
   const FIELD = "input,textarea,select";
-  const INTERACTIVE = "a,button,label,.chip,.tab," + FIELD;
-  const LENS_OFFSET = -66; // ඇඟිල්ලෙන් lens එක පෙනෙන්න උඩට
 
-  let tx = window.innerWidth / 2, ty = window.innerHeight / 3; // target
-  let lx = tx, ly = ty;                                       // lens position
-  let raf = 0, touching = false, hideTimer = 0;
-
-  /* ----- CSS variables (rAF එකකින් batch කරනවා) ----- */
+  /* ----- shared: CSS variables (rAF එකකින් batch කරනවා) ----- */
   let vx = 0, vy = 0, vs = 0, varRaf = 0;
   function pushVars() {
     varRaf = 0;
@@ -415,160 +407,22 @@ if (loginForm) {
   }
   function queueVars() { if (!varRaf) varRaf = requestAnimationFrame(pushVars); }
 
-  /* ----- trail + lens elements ----- */
-  const N = coarse ? 5 : 7;
-  const ks = [0.36, 0.3, 0.26, 0.22, 0.19, 0.16, 0.13].slice(0, N);
-  const head = coarse ? 30 : 38, tail = coarse ? 10 : 12;
-  const from = [239, 68, 68], to = [250, 204, 21];
-
-  document.body.insertAdjacentHTML(
-    "beforeend",
-    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
-    '<filter id="ufc-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="' + (coarse ? 6 : 9) + '" result="b"/>' +
-    '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/>' +
-    '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>'
-  );
-
-  const trail = document.createElement("div");
-  trail.className = "fluid-trail";
-  trail.setAttribute("aria-hidden", "true");
-  const dots = [];
-  for (let i = 0; i < N; i++) {
-    const t = N > 1 ? i / (N - 1) : 0;
-    const size = head - t * (head - tail);
-    const c = from.map((v, j) => Math.round(v + (to[j] - v) * t));
-    const d = document.createElement("i");
-    d.style.width = d.style.height = size + "px";
-    d.style.background = "rgb(" + c.join(",") + ")";
-    trail.appendChild(d);
-    dots.push({ el: d, x: tx, y: ty, k: ks[i] });
-  }
-  document.body.appendChild(trail);
-
-  const lens = document.createElement("div");
-  lens.className = "fluid-lens";
-  lens.setAttribute("aria-hidden", "true");
-  document.body.appendChild(lens);
-
-  /* ----- animation loop (ඕන වෙලාවට පමණක් ධාවනය වෙනවා) ----- */
-  function tick() {
-    let moving = false;
-
-    const ltx = tx, lty = ty + (touching ? LENS_OFFSET : 0);
-    const nx = lx + (ltx - lx) * 0.2;
-    const ny = ly + (lty - ly) * 0.2;
-    const dx = nx - lx, dy = ny - ly;
-    lx = nx; ly = ny;
-    const sp = Math.hypot(dx, dy);
-    const s = Math.min(sp / 38, 0.5);
-    const a = (Math.atan2(dy, dx) * 180) / Math.PI;
-    lens.style.transform =
-      "translate3d(" + lx + "px," + ly + "px,0) translate(-50%,-50%) rotate(" + a + "deg) scale(" + (1 + s) + "," + (1 - s * 0.45) + ")";
-    if (Math.hypot(ltx - lx, lty - ly) > 0.5) moving = true;
-
-    let px = tx, py = ty;
-    for (let i = 0; i < dots.length; i++) {
-      const d = dots[i];
-      d.x += (px - d.x) * d.k;
-      d.y += (py - d.y) * d.k;
-      d.el.style.transform = "translate3d(" + d.x + "px," + d.y + "px,0) translate(-50%,-50%)";
-      if (Math.hypot(px - d.x, py - d.y) > 0.5) moving = true;
-      px = d.x; py = d.y;
-    }
-
-    raf = moving ? requestAnimationFrame(tick) : 0;
-  }
-  function wake() { if (!raf) raf = requestAnimationFrame(tick); }
-
-  function snap() {
-    lx = tx; ly = ty + (touching ? LENS_OFFSET : 0);
-    dots.forEach((d) => { d.x = tx; d.y = ty; });
-  }
-  function reveal() { clearTimeout(hideTimer); trail.classList.add("on"); }
-  function conceal(delay) {
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => {
-      trail.classList.remove("on");
-      lens.classList.remove("show", "big");
-    }, delay);
+  /* ----- shared: card spotlight ----- */
+  function spotlight(x, y, target) {
+    const spot = target && target.closest ? target.closest(SPOT) : null;
+    if (!spot) return;
+    const r = spot.getBoundingClientRect();
+    spot.style.setProperty("--sx", x - r.left + "px");
+    spot.style.setProperty("--sy", y - r.top + "px");
   }
 
-  /* ----- shared move logic (mouse + touch) ----- */
-  function move(x, y, target) {
-    tx = x; ty = y;
-    vx = x / window.innerWidth - 0.5;
-    vy = y / window.innerHeight - 0.5;
-    queueVars();
-
-    if (target && target.closest) {
-      const spot = target.closest(SPOT);
-      if (spot) {
-        const r = spot.getBoundingClientRect();
-        spot.style.setProperty("--sx", x - r.left + "px");
-        spot.style.setProperty("--sy", y - r.top + "px");
-      }
-      const isField = Boolean(target.closest(FIELD));
-      lens.classList.toggle("show", !isField);
-      lens.classList.toggle("big", !isField && Boolean(target.closest(INTERACTIVE)));
-    }
-
-    if (!trail.classList.contains("on")) snap();
-    reveal();
-    wake();
-  }
-
-  /* ----- mouse / pen ----- */
-  window.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return; // touch events වලින් handle කරනවා
-    move(e.clientX, e.clientY, e.target);
-  }, { passive: true });
-  root.addEventListener("mouseleave", () => conceal(0));
-
-  /* ----- touch (scroll කරද්දීත් ඇඟිල්ල පස්සෙන් යනවා) ----- */
-  document.addEventListener("touchstart", (e) => {
-    const t = e.touches[0];
-    if (!t || (e.target.closest && e.target.closest(FIELD))) return;
-    touching = true;
-    move(t.clientX, t.clientY, e.target);
-  }, { passive: true });
-
-  document.addEventListener("touchmove", (e) => {
-    const t = e.touches[0];
-    if (!t || !touching) return;
-    move(t.clientX, t.clientY, document.elementFromPoint(t.clientX, t.clientY));
-  }, { passive: true });
-
-  function endTouch() {
-    if (!touching) return;
-    touching = false;
-    conceal(650);
-    wake();
-  }
-  document.addEventListener("touchend", endTouch, { passive: true });
-  document.addEventListener("touchcancel", endTouch, { passive: true });
-
-  /* ----- scroll: blobs scroll එකට අනුව ගලනවා ----- */
+  /* ----- shared: scroll එකට අනුව blobs ගලනවා ----- */
   window.addEventListener("scroll", () => {
     vs = Math.sin(window.scrollY / 380);
     queueVars();
   }, { passive: true });
 
-  /* ----- phone එක ඇල කළාම blobs ගලනවා (Android; iPhone එකට අවසර ඕන නිසා නැහැ) ----- */
-  if (coarse && "DeviceOrientationEvent" in window && typeof DeviceOrientationEvent.requestPermission !== "function") {
-    let last = 0;
-    const clamp = (n) => Math.max(-1, Math.min(1, n));
-    window.addEventListener("deviceorientation", (e) => {
-      if (touching || e.gamma == null || e.beta == null) return;
-      const now = performance.now();
-      if (now - last < 90) return;
-      last = now;
-      vx = clamp(e.gamma / 35) * 0.5;
-      vy = clamp((e.beta - 50) / 35) * 0.5;
-      queueVars();
-    }, { passive: true });
-  }
-
-  /* ----- click / tap ripple ----- */
+  /* ----- shared: click / tap ripple ----- */
   document.addEventListener("pointerdown", (e) => {
     if (e.target.closest && e.target.closest(FIELD)) return;
     const r = document.createElement("span");
@@ -578,4 +432,180 @@ if (loginForm) {
     document.body.appendChild(r);
     setTimeout(() => r.remove(), 900);
   }, { passive: true });
+
+  if (isPhone) phoneScene(); else desktopScene();
+
+  /* =====================================================
+     PHONE SCENE
+     ===================================================== */
+  function phoneScene() {
+    document.body.classList.add("is-phone");
+
+    // 1) දිය රැල්ල: page එකේ scroll ප්‍රමාණයට අනුව ජල මට්ටම උඩට පහළට යනවා
+    const sea = document.createElement("div");
+    sea.className = "phone-sea";
+    sea.setAttribute("aria-hidden", "true");
+    const wave = (cls) =>
+      '<svg class="wave ' + cls + '" viewBox="0 0 1200 120" preserveAspectRatio="none">' +
+      '<path d="M0,40 C150,80 350,0 600,40 C850,80 1050,0 1200,40 L1200,120 L0,120 Z"/></svg>';
+    sea.innerHTML = wave("w1") + wave("w2");
+    document.body.appendChild(sea);
+
+    let levelRaf = 0;
+    function level() {
+      levelRaf = 0;
+      const max = root.scrollHeight - root.clientHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      sea.style.transform = "translate3d(0," + ((1 - p) * 26).toFixed(1) + "vh,0)";
+    }
+    function queueLevel() { if (!levelRaf) levelRaf = requestAnimationFrame(level); }
+    window.addEventListener("scroll", queueLevel, { passive: true });
+    window.addEventListener("resize", queueLevel, { passive: true });
+    level();
+
+    // 2) උඩට පාවෙන glass බුබුළු
+    const bubbles = document.createElement("div");
+    bubbles.className = "phone-bubbles";
+    bubbles.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 9; i++) {
+      const b = document.createElement("i");
+      const size = 14 + Math.random() * 34;
+      b.style.cssText =
+        "left:" + (Math.random() * 92).toFixed(1) + "%;" +
+        "width:" + size.toFixed(0) + "px;height:" + size.toFixed(0) + "px;" +
+        "--t:" + (16 + Math.random() * 16).toFixed(1) + "s;" +
+        "--d:" + (-Math.random() * 26).toFixed(1) + "s;" +
+        "--sw:" + (Math.random() * 60 - 30).toFixed(0) + "px;" +
+        "--dx:" + (Math.random() * 80 - 40).toFixed(0) + "px";
+      bubbles.appendChild(b);
+    }
+    document.body.appendChild(bubbles);
+
+    // 3) තට්ටු කළාම jelly (ගැස්සෙන) effect එක
+    const JELLY = ".card,.stat,.notice,.d-card,.d-stat,.btn,.chip,.tab,.dashboard-fab,.admin-fab,.a-btn,.d-btn";
+    document.addEventListener("pointerdown", (e) => {
+      const el = e.target.closest && e.target.closest(JELLY);
+      if (!el || !el.animate) return;
+      el.animate(
+        [{ scale: "1" }, { scale: "0.95" }, { scale: "1.035" }, { scale: "0.99" }, { scale: "1" }],
+        { duration: 540, easing: "cubic-bezier(.3,1.4,.5,1)" }
+      );
+    }, { passive: true });
+
+    // 4) ඇඟිල්ල තැබූ card එකේ ආලෝකය
+    document.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      if (t) spotlight(t.clientX, t.clientY, e.target);
+    }, { passive: true });
+
+    // 5) phone එක ඇල කළාම blobs ගලනවා (Android; iPhone එකට අවසර ඕන නිසා නැහැ)
+    if ("DeviceOrientationEvent" in window && typeof DeviceOrientationEvent.requestPermission !== "function") {
+      let last = 0;
+      const clamp = (n) => Math.max(-1, Math.min(1, n));
+      window.addEventListener("deviceorientation", (e) => {
+        if (e.gamma == null || e.beta == null) return;
+        const now = performance.now();
+        if (now - last < 90) return;
+        last = now;
+        vx = clamp(e.gamma / 35) * 0.5;
+        vy = clamp((e.beta - 50) / 35) * 0.5;
+        queueVars();
+      }, { passive: true });
+    }
+  }
+
+  /* =====================================================
+     DESKTOP SCENE
+     ===================================================== */
+  function desktopScene() {
+    const INTERACTIVE = "a,button,label,.chip,.tab," + FIELD;
+    let tx = window.innerWidth / 2, ty = window.innerHeight / 3;
+    let lx = tx, ly = ty, raf = 0;
+
+    const N = 7;
+    const ks = [0.36, 0.3, 0.26, 0.22, 0.19, 0.16, 0.13];
+    const from = [239, 68, 68], to = [250, 204, 21];
+
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+      '<filter id="ufc-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>' +
+      '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/>' +
+      '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>'
+    );
+
+    const trail = document.createElement("div");
+    trail.className = "fluid-trail";
+    trail.setAttribute("aria-hidden", "true");
+    const dots = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      const size = 38 - t * 26;
+      const c = from.map((v, j) => Math.round(v + (to[j] - v) * t));
+      const d = document.createElement("i");
+      d.style.width = d.style.height = size + "px";
+      d.style.background = "rgb(" + c.join(",") + ")";
+      trail.appendChild(d);
+      dots.push({ el: d, x: tx, y: ty, k: ks[i] });
+    }
+    document.body.appendChild(trail);
+
+    const lens = document.createElement("div");
+    lens.className = "fluid-lens";
+    lens.setAttribute("aria-hidden", "true");
+    document.body.appendChild(lens);
+
+    function tick() {
+      let moving = false;
+      const nx = lx + (tx - lx) * 0.2;
+      const ny = ly + (ty - ly) * 0.2;
+      const dx = nx - lx, dy = ny - ly;
+      lx = nx; ly = ny;
+      const sp = Math.hypot(dx, dy);
+      const s = Math.min(sp / 38, 0.5);
+      const a = (Math.atan2(dy, dx) * 180) / Math.PI;
+      lens.style.transform =
+        "translate3d(" + lx + "px," + ly + "px,0) translate(-50%,-50%) rotate(" + a + "deg) scale(" + (1 + s) + "," + (1 - s * 0.45) + ")";
+      if (Math.hypot(tx - lx, ty - ly) > 0.5) moving = true;
+
+      let px = tx, py = ty;
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        d.x += (px - d.x) * d.k;
+        d.y += (py - d.y) * d.k;
+        d.el.style.transform = "translate3d(" + d.x + "px," + d.y + "px,0) translate(-50%,-50%)";
+        if (Math.hypot(px - d.x, py - d.y) > 0.5) moving = true;
+        px = d.x; py = d.y;
+      }
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    }
+    function wake() { if (!raf) raf = requestAnimationFrame(tick); }
+
+    window.addEventListener("pointermove", (e) => {
+      tx = e.clientX; ty = e.clientY;
+      vx = tx / window.innerWidth - 0.5;
+      vy = ty / window.innerHeight - 0.5;
+      queueVars();
+
+      const t = e.target;
+      spotlight(tx, ty, t);
+      if (t && t.closest) {
+        const isField = Boolean(t.closest(FIELD));
+        lens.classList.toggle("show", !isField);
+        lens.classList.toggle("big", !isField && Boolean(t.closest(INTERACTIVE)));
+      }
+
+      if (!trail.classList.contains("on")) {
+        lx = tx; ly = ty;
+        dots.forEach((d) => { d.x = tx; d.y = ty; });
+        trail.classList.add("on");
+      }
+      wake();
+    }, { passive: true });
+
+    root.addEventListener("mouseleave", () => {
+      trail.classList.remove("on");
+      lens.classList.remove("show", "big");
+    });
+  }
 })();
