@@ -100,7 +100,7 @@ function updateBar() {
 window.addEventListener("scroll", updateBar, { passive: true });
 updateBar();
 
-// count-up numbers for the stats (e.g. 40+ -> counts 0..40 then shows +)
+// count-up numbers for the stats
 function countUp(el) {
   const m = el.textContent.trim().match(/^(\d+)(.*)$/);
   if (!m || reduceMotion) return;
@@ -128,7 +128,6 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
     });
   }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
 
-  // stagger siblings so they appear one after another
   const seen = new Map();
   targets.forEach((el) => {
     const i = seen.get(el.parentElement) || 0;
@@ -259,27 +258,6 @@ if (loginForm) {
       say(loginForm, "Network error. Please try again.", false);
     }
   });
-}
-if (data.action === "get_members") {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  const rows = sheet.getDataRange().getValues();
-  const members = [];
-
-  // Row 0 headers නම් i = 1 සිට පටන් ගන්නවා
-  for (let i = 1; i < rows.length; i++) {
-    const name = rows[i][0];   // Column A: Name
-    const email = rows[i][1];  // Column B: Email
-    if (name) {
-      members.push({
-        name: String(name).trim(),
-        email: email ? String(email).trim() : ""
-      });
-    }
-  }
-
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: "success", members: members }))
-    .setMimeType(ContentService.MimeType.JSON);
 }
 
 // Auto-inject Liquid Glass Dashboard Button on all pages (except dashboard.html itself)
