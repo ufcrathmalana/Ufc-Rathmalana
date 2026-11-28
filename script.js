@@ -2,6 +2,52 @@
 const SOCIETY_NAME = "Unity For Children";
 /* ======================================================================= */
 
+function hasActiveMemberSession() {
+  try {
+    const rawMember = localStorage.getItem("ufc_member");
+    if (!rawMember) return false;
+    const member = JSON.parse(rawMember);
+    return Boolean(member && (member.name || member.email));
+  } catch (e) {
+    return false;
+  }
+}
+
+// දැනටමත් log වෙලා ඉන්න කෙනෙක් portal page එකට ආවොත්, logout වෙනකල් portal එක නොපෙන්වා කෙලින්ම profile.html එකට යවනවා
+(function guardMemberPortal() {
+  const isPortalPage =
+    window.location.pathname.toLowerCase().includes("portal.html") ||
+    document.querySelector('form[data-panel="login"]') ||
+    document.querySelector('form[data-panel="register"]');
+
+  if (isPortalPage && hasActiveMemberSession()) {
+    window.location.replace("profile.html");
+  }
+})();
+
+// Log වෙලා ඉන්නකොට navbar එකෙන් Member Portal link එක hide කරනවා (logout වුණාම ආයෙත් පේනවා)
+function syncAuthNav() {
+  const isLoggedIn = hasActiveMemberSession();
+
+  document.querySelectorAll("nav a, .nav-links a, .main-nav a").forEach((link) => {
+    const href = (link.getAttribute("href") || "").toLowerCase();
+    const label = link.textContent.trim().toLowerCase();
+
+    const isPortalLink =
+      href.includes("portal.html") ||
+      label === "member portal" ||
+      label === "portal";
+
+    if (isPortalLink) {
+      link.style.display = isLoggedIn ? "none" : "";
+    }
+  });
+}
+
+syncAuthNav();
+document.addEventListener("DOMContentLoaded", syncAuthNav);
+window.addEventListener("storage", syncAuthNav);
+
 document.querySelectorAll(".society-name").forEach(el => el.textContent = SOCIETY_NAME);
 document.title = document.title.replace("[Society Name]", SOCIETY_NAME);
 document.querySelectorAll(".year").forEach(el => el.textContent = new Date().getFullYear());
@@ -107,11 +153,6 @@ document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("clic
    ===================================================== */
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYjW0GvehtZUmYMLDYBfr2IlvuWFVfuoeWaFn9IIfbMKetEMqLs6jzTaTvfOfMTTe1ig/exec";
 
-// දැනටමත් log වෙලා ඉන්න කෙනෙක් portal page එකට ආවොත් කෙලින්ම profile.html එකට යවනවා
-if (localStorage.getItem("ufc_member") && window.location.pathname.includes("portal.html")) {
-  window.location.href = "profile.html";
-}
-
 const loginForm = document.querySelector('form[data-panel="login"]');
 const registerForm = document.querySelector('form[data-panel="register"]');
 
@@ -211,6 +252,7 @@ if (loginForm) {
           remember
         };
         localStorage.setItem("ufc_member", JSON.stringify(userSession));
+        syncAuthNav();
         window.location.href = "profile.html";
       }
     } catch (err) {
