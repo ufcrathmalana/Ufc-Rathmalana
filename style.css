@@ -205,3 +205,31 @@ input:focus{box-shadow:0 0 0 4px rgba(250,204,21,.45)}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
 }
+
+.notice-bar {
+  background-color: #FFD000;
+  color: #111111;
+  font-weight: 600;
+  padding: 8px 0;
+}
+
+.marquee-box {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.marquee-text {
+  display: inline-block;
+  padding-left: 100%;
+  animation: moveText 14s linear infinite;
+}
+
+@keyframes moveText {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
