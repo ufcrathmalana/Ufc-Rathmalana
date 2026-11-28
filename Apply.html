@@ -6,36 +6,95 @@
 <title>Unity For Children | Member Application</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="ufclogo.png">
+
 <style>
   .apply-wrap{max-width:580px;margin:0 auto}
   .apply-wrap form{padding:26px}
   .req{color:var(--red)}
   .hint{font-weight:400;color:var(--muted);font-size:.8rem}
-  textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid #e8dcc0;border-radius:10px;background:rgba(255,253,245,.85);min-height:104px;resize:vertical;transition:border-color .2s,box-shadow .2s}
-  textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(250,204,21,.45)}
-  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+  textarea{
+    width:100%;
+    font:inherit;
+    padding:10px 12px;
+    border:2px solid #e8dcc0;
+    border-radius:10px;
+    background:rgba(255,253,245,.7);
+    min-height:104px;
+    resize:vertical;
+    transition:border-color .2s,box-shadow .2s
+  }
+
+  textarea:focus{
+    outline:none;
+    border-color:var(--red);
+    box-shadow:0 0 0 4px rgba(250,204,21,.45)
+  }
+
+  .hp{
+    position:absolute;
+    left:-9999px;
+    width:1px;
+    height:1px;
+    overflow:hidden
+  }
+
   .apply-head{padding:22px 26px 0}
   .apply-head h2{margin:0;font-size:1.35rem}
   .apply-head h2::after{display:none}
   .apply-head p{color:var(--muted);font-size:.92rem;margin-top:4px}
-  .success{display:none;text-align:center;padding:40px 26px}
-  .success.show{display:block;animation:pop .5s cubic-bezier(.2,.7,.2,1) both}
-  .success .tick{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:2.4rem;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 10px 24px rgba(34,197,94,.4);animation:ring 1.6s ease-out 2}
+
+  .success{
+    display:none;
+    text-align:center;
+    padding:40px 26px
+  }
+
+  .success.show{
+    display:block;
+    animation:pop .5s cubic-bezier(.2,.7,.2,1) both
+  }
+
+  .success .tick{
+    width:84px;
+    height:84px;
+    margin:0 auto 14px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    font-size:2.4rem;
+    color:#fff;
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    box-shadow:0 10px 24px rgba(34,197,94,.4);
+    animation:ring 1.6s ease-out 2
+  }
+
   .success h2{margin-bottom:6px}
   .success h2::after{display:none}
   .success p{color:var(--muted);margin-bottom:18px}
-  .success .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .success .btn{display:inline-block;width:auto}
+
+  #applyBtn:disabled{
+    opacity:.65;
+    cursor:not-allowed
+  }
 </style>
 </head>
+
 <body>
+
 <header>
   <div class="container nav">
-    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">Unity For Children</span></a>
+    <a class="brand" href="index.html">
+      <span>★</span>
+      <span class="society-name" style="color:#fff">Unity For Children</span>
+    </a>
+
     <button class="menu-btn" aria-label="Menu" aria-expanded="false">
       <span class="menu-icon icon-menu">☰</span>
       <span class="menu-icon icon-close">✕</span>
     </button>
+
     <nav aria-label="Main">
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -51,74 +110,169 @@
 </header>
 
 <main>
+
   <section class="hero page-hero">
     <div class="container">
       <span class="eyebrow">Join Us</span>
       <h1>Member <em>Application</em></h1>
-      <p>Become a part of <span class="society-name">Unity For Children</span>. Fill in the form below and we will get in touch with you.</p>
+      <p>
+        Become a part of
+        <span class="society-name">Unity For Children</span>.
+        Fill in the form below and we will get in touch with you.
+      </p>
     </div>
   </section>
 
   <section>
     <div class="container">
-      <div class="auth apply-wrap liquid-glass">
+
+      <div class="auth apply-wrap">
+
         <div class="apply-head">
           <h2>Apply to become a member</h2>
-          <p>Fields marked <span class="req">*</span> are required.</p>
+          <p>
+            Fields marked <span class="req">*</span> are required.
+          </p>
         </div>
 
         <form id="applyForm" novalidate>
-          <label for="f-name">Name <span class="req">*</span></label>
-          <input type="text" id="f-name" name="entry.2005620554" autocomplete="name" placeholder="Your full name">
 
-          <label for="f-email">Email <span class="hint">(optional)</span></label>
-          <input type="email" id="f-email" name="entry.1045781291" autocomplete="email" placeholder="you@example.com">
+          <label for="f-name">
+            Name <span class="req">*</span>
+          </label>
+          <input
+            type="text"
+            id="f-name"
+            autocomplete="name"
+            placeholder="Your full name"
+            required
+          >
 
-          <label for="f-address">Address <span class="req">*</span></label>
-          <input type="text" id="f-address" name="entry.1065046570" autocomplete="street-address" placeholder="Your home address">
+          <label for="f-email">
+            Email <span class="hint">(optional)</span>
+          </label>
+          <input
+            type="email"
+            id="f-email"
+            autocomplete="email"
+            placeholder="you@example.com"
+          >
 
-          <label for="f-phone">Phone number <span class="hint">(optional)</span></label>
-          <input type="tel" id="f-phone" name="entry.1166974658" autocomplete="tel" placeholder="07X XXX XXXX">
+          <label for="f-address">
+            Address <span class="req">*</span>
+          </label>
+          <input
+            type="text"
+            id="f-address"
+            autocomplete="street-address"
+            placeholder="Your home address"
+            required
+          >
 
-          <label for="f-about">About you <span class="hint">(optional)</span></label>
-          <textarea id="f-about" name="entry.839337160" placeholder="Tell us a little about yourself..."></textarea>
+          <label for="f-phone">
+            Phone number <span class="hint">(optional)</span>
+          </label>
+          <input
+            type="tel"
+            id="f-phone"
+            autocomplete="tel"
+            placeholder="07X XXX XXXX"
+          >
 
-          <!-- bots වලට උගුලක් (මිනිසුන්ට පෙනෙන්නේ නැහැ) -->
+          <label for="f-about">
+            About you <span class="hint">(optional)</span>
+          </label>
+          <textarea
+            id="f-about"
+            placeholder="Tell us a little about yourself..."
+          ></textarea>
+
+          <!-- Honeypot bot protection -->
           <div class="hp" aria-hidden="true">
             <label for="f-site">Leave this empty</label>
-            <input type="text" id="f-site" name="website" tabindex="-1" autocomplete="off">
+            <input
+              type="text"
+              id="f-site"
+              tabindex="-1"
+              autocomplete="off"
+            >
           </div>
 
-          <button class="btn btn-red" type="submit" id="applyBtn">Submit Application</button>
-          <div class="msg" id="applyMsg" role="status"></div>
+          <button
+            class="btn btn-red"
+            type="submit"
+            id="applyBtn"
+          >
+            Submit Application
+          </button>
+
+          <div
+            class="msg"
+            id="applyMsg"
+            role="status"
+            aria-live="polite"
+          ></div>
+
         </form>
 
         <div class="success" id="applyDone">
+
           <div class="tick">✓</div>
+
           <h2>Application sent!</h2>
-          <p>Thank you for applying to <span class="society-name">Unity For Children</span>. We will contact you soon.</p>
-          <div class="actions">
-            <a class="btn btn-red" href="index.html">Back to Home</a>
-            <button type="button" class="btn btn-yel" id="againBtn">Send Another</button>
-          </div>
+
+          <p>
+            Thank you for applying to
+            <span class="society-name">Unity For Children</span>.
+            We will contact you soon.
+          </p>
+
+          <a class="btn btn-red" href="index.html">
+            Back to Home
+          </a>
+
+          <button
+            type="button"
+            class="btn btn-yel"
+            id="againBtn"
+          >
+            Send Another
+          </button>
+
         </div>
+
       </div>
     </div>
   </section>
+
 </main>
 
 <footer>
   <div class="container row">
-    <div><b class="society-name">Unity For Children</b><br>Rathmalana East, Kothalawala Pura<br>ufcrathmalana@gmail.com · +94 000 0000</div>
-    <div>© <span class="year"></span> <span class="society-name">Unity For Children</span>. All rights reserved.</div>
+
+    <div>
+      <b class="society-name">Unity For Children</b><br>
+      Rathmalana East, Kothalawala Pura<br>
+      ufcrathmalana@gmail.com · +94 000 0000
+    </div>
+
+    <div>
+      © <span class="year"></span>
+      <span class="society-name">Unity For Children</span>.
+      All rights reserved.
+    </div>
+
   </div>
 </footer>
 
 <script src="script.js"></script>
+
 <script>
 (function () {
-  const FORM_ID = "1FAIpQLSebFq3U6ghwjRR3tezrGSNvcvOGaVaf-qnqxceE9xIGiMnJrw";
-  const FORM_ACTION = "https://docs.google.com/forms/d/e/" + FORM_ID + "/formResponse";
+
+  // GOOGLE APPS SCRIPT CONNECTION
+  const SCRIPT_URL =
+    "https://script.google.com/macros/s/AKfycbzsdD0Xz4I5JdTUYd8PhiE929bM0xNciw0fAzhuqsq-3iY7qUdGU8zfu8FPVtIIaoGS/exec";
 
   const form = document.getElementById("applyForm");
   const head = document.querySelector(".apply-head");
@@ -127,69 +281,141 @@
   const done = document.getElementById("applyDone");
   const againBtn = document.getElementById("againBtn");
 
-  function say(text, ok) {
-    msg.className = "msg " + (ok ? "ok" : "err");
-    msg.textContent = text;
+  let submitting = false;
+
+  // MESSAGE FUNCTION
+  function say(message, success) {
+    msg.className = "msg " + (success ? "ok" : "err");
+    msg.textContent = message;
   }
 
+  // AUTO FILL MEMBER DETAILS
   try {
     const raw = localStorage.getItem("ufc_member");
+
     if (raw) {
-      const u = JSON.parse(raw);
-      if (u) {
-        if (u.name) document.getElementById("f-name").value = u.name;
-        if (u.email) document.getElementById("f-email").value = u.email;
-        if (u.phone) document.getElementById("f-phone").value = u.phone;
+      const user = JSON.parse(raw);
+
+      if (user) {
+        if (user.name)
+          document.getElementById("f-name").value = user.name;
+
+        if (user.email)
+          document.getElementById("f-email").value = user.email;
+
+        if (user.phone)
+          document.getElementById("f-phone").value = user.phone;
       }
     }
-  } catch (e) {}
+  } catch (error) {
+    console.warn("Member auto-fill unavailable:", error);
+  }
 
+  // FORM SUBMISSION
   form.addEventListener("submit", async function (e) {
+
     e.preventDefault();
 
+    if (submitting) return;
+
+    // BOT PROTECTION
     if (document.getElementById("f-site").value) return;
 
-    const name = document.getElementById("f-name").value.trim();
-    const email = document.getElementById("f-email").value.trim();
-    const address = document.getElementById("f-address").value.trim();
-    const phone = document.getElementById("f-phone").value.trim();
+    // GET FORM DATA
+    const data = {
+      name: document.getElementById("f-name").value.trim(),
+      email: document.getElementById("f-email").value.trim(),
+      address: document.getElementById("f-address").value.trim(),
+      phone: document.getElementById("f-phone").value.trim(),
+      about: document.getElementById("f-about").value.trim()
+    };
 
-    if (!name) return say("Please enter your name.", false);
-    if (!address) return say("Please enter your address.", false);
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Please enter a valid email address.", false);
-    if (phone && !/^[+\d][\d\s-]{6,}$/.test(phone)) return say("Please enter a valid phone number.", false);
+    // VALIDATION
+    if (!data.name)
+      return say("Please enter your name.", false);
 
-    const params = new URLSearchParams(new FormData(form));
-    params.delete("website");
+    if (!data.address)
+      return say("Please enter your address.", false);
 
+    if (
+      data.email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)
+    )
+      return say("Please enter a valid email address.", false);
+
+    if (
+      data.phone &&
+      !/^[+\d][\d\s-]{6,}$/.test(data.phone)
+    )
+      return say("Please enter a valid phone number.", false);
+
+    // LOADING
+    submitting = true;
     btn.disabled = true;
     btn.textContent = "Sending...";
+
     say("Submitting your application...", true);
 
     try {
-      await fetch(FORM_ACTION, { method: "POST", mode: "no-cors", body: params });
-      form.reset();
-      msg.textContent = "";
-      msg.className = "msg";
+
+      // SEND DATA TO GOOGLE APPS SCRIPT
+      // Apps Script receives JSON through doPost(e).
+
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(data)
+      });
+
+      // no-cors does not expose Google's response.
+      // This confirms the request was dispatched, not
+      // that the spreadsheet write was verified.
+
       form.style.display = "none";
-      if (head) head.style.display = "none";
+      head.style.display = "none";
+      msg.textContent = "";
+
       done.classList.add("show");
-    } catch (err) {
-      say("Network error. Please check your connection and try again.", false);
+
+    } catch (error) {
+
+      console.error("Application submission error:", error);
+
+      say(
+        "Network error. Please check your connection and try again.",
+        false
+      );
+
     } finally {
+
+      submitting = false;
       btn.disabled = false;
       btn.textContent = "Submit Application";
+
     }
+
   });
 
-  if (againBtn) {
-    againBtn.addEventListener("click", function () {
-      done.classList.remove("show");
-      form.style.display = "";
-      if (head) head.style.display = "";
-    });
-  }
+  // SEND ANOTHER APPLICATION
+  againBtn.addEventListener("click", function () {
+
+    done.classList.remove("show");
+
+    form.reset();
+
+    form.style.display = "";
+    head.style.display = "";
+
+    msg.textContent = "";
+    msg.className = "msg";
+
+  });
+
 })();
 </script>
+
 </body>
 </html>
