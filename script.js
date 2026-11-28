@@ -2,40 +2,14 @@
 const SOCIETY_NAME = "Unity For Children";
 /* ======================================================================= */
 
-function applySocietyBranding() {
-  document.querySelectorAll(".society-name").forEach((el) => {
-    if (el.textContent !== SOCIETY_NAME) {
-      el.textContent = SOCIETY_NAME;
-    }
-  });
+/* ===== Google Apps Script Web App URL ===== */
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYjW0GvehtZUmYMLDYBfr2IlvuWFVfuoeWaFn9IIfbMKetEMqLs6jzTaTvfOfMTTe1ig/exec";
 
-  if (document.title && document.title.includes("[Society Name]")) {
-    document.title = document.title.replaceAll("[Society Name]", SOCIETY_NAME);
-  }
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  document.querySelectorAll(".year").forEach((el) => {
-    const yr = String(new Date().getFullYear());
-    if (el.textContent !== yr) {
-      el.textContent = yr;
-    }
-  });
-}
-
-applySocietyBranding();
-document.addEventListener("DOMContentLoaded", applySocietyBranding);
-window.addEventListener("load", applySocietyBranding);
-
-// පිටුවේ ඕනෑම තැනක පස්සෙන් .society-name එකක් හැදුණත් ඉබේම replace කරනවා
-if ("MutationObserver" in window) {
-  const startObs = () => {
-    if (!document.body) return;
-    const obs = new MutationObserver(() => applySocietyBranding());
-    obs.observe(document.body, { childList: true, subtree: true });
-  };
-  if (document.body) startObs();
-  else document.addEventListener("DOMContentLoaded", startObs);
-}
-
+/* =====================================================
+   MEMBER SESSION HELPERS
+   ===================================================== */
 function hasActiveMemberSession() {
   try {
     const rawMember = localStorage.getItem("ufc_member");
@@ -47,7 +21,7 @@ function hasActiveMemberSession() {
   }
 }
 
-// දැනටමත් log වෙලා ඉන්න කෙනෙක් portal page එකට ආවොත් profile.html එකට යවනවා
+// දැනටමත් log වෙලා ඉන්න කෙනෙක් portal page එකට ආවොත් කෙලින්ම profile.html එකට යවනවා
 (function guardMemberPortal() {
   const isPortalPage =
     window.location.pathname.toLowerCase().includes("portal.html") ||
@@ -82,280 +56,306 @@ syncAuthNav();
 document.addEventListener("DOMContentLoaded", syncAuthNav);
 window.addEventListener("storage", syncAuthNav);
 
-// mobile menu + events filter + portal tabs (DOM ready වුණාමත් sure කරනවා)
-function initPageControls() {
-  applySocietyBranding();
-  syncAuthNav();
+/* =====================================================
+   SOCIETY NAME / YEAR
+   ===================================================== */
+function applySocietyName() {
+  document.querySelectorAll(".society-name").forEach((el) => (el.textContent = SOCIETY_NAME));
+  document.title = document.title.replace("[Society Name]", SOCIETY_NAME);
+  document.querySelectorAll(".year").forEach((el) => (el.textContent = new Date().getFullYear()));
+}
+applySocietyName();
+document.addEventListener("DOMContentLoaded", applySocietyName);
 
-  const btn = document.querySelector(".menu-btn");
-  const nav = document.querySelector("nav");
-  if (btn && nav && !btn.dataset.bound) {
-    btn.dataset.bound = "1";
-    btn.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
-      btn.setAttribute("aria-expanded", open);
-    });
-  }
+/* =====================================================
+   NAVBAR: active link, mobile menu, header shadow
+   ===================================================== */
+(function markActiveNav() {
+  const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  document.querySelectorAll("header nav a").forEach((a) => {
+    const href = (a.getAttribute("href") || "").split("#")[0].split("?")[0].toLowerCase();
+    if (href && !href.startsWith("http") && href === page) a.classList.add("active");
+  });
+})();
 
-  document.querySelectorAll(".chip").forEach((chip) => {
-    if (chip.dataset.bound) return;
-    chip.dataset.bound = "1";
-    chip.addEventListener("click", () => {
-      document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === chip));
-      const f = chip.dataset.filter;
-      document.querySelectorAll("[data-kind]").forEach((el) => {
-        el.classList.toggle("hidden", f !== "all" && el.dataset.kind !== f);
-      });
-    });
-  });
+const menuBtn = document.querySelector(".menu-btn");
+const mainNav = document.querySelector("header nav") || document.querySelector("nav");
 
-  const tabs = document.querySelectorAll(".tab");
-  function showTab(name) {
-    tabs.forEach((t) => t.setAttribute("aria-selected", t.dataset.tab === name));
-    document.querySelectorAll("form[data-panel]").forEach((f) => {
-      f.classList.toggle("hidden", f.dataset.panel !== name);
-    });
-  }
-  tabs.forEach((t) => {
-    if (t.dataset.bound) return;
-    t.dataset.bound = "1";
-    t.addEventListener("click", () => showTab(t.dataset.tab));
-  });
-  document.querySelectorAll("[data-goto]").forEach((a) => {
-    if (a.dataset.bound) return;
-    a.dataset.bound = "1";
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      showTab(a.dataset.goto);
-    });
-  });
-  if (location.hash === "#register") showTab("register");
+function setMenu(open) {
+  if (!mainNav || !menuBtn) return;
+  mainNav.classList.toggle("open", open);
+  menuBtn.setAttribute("aria-expanded", String(open));
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initPageControls);
-} else {
-  initPageControls();
+if (menuBtn && mainNav) {
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setMenu(!mainNav.classList.contains("open"));
+  });
+
+  // link එකක් click කළාම menu එක වැහෙනවා
+  mainNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+
+  // menu එකෙන් පිටත tap කළාම වැහෙනවා
+  document.addEventListener("click", (e) => {
+    if (mainNav.classList.contains("open") && !mainNav.contains(e.target) && !menuBtn.contains(e.target)) {
+      setMenu(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setMenu(false);
+  });
+
+  // desktop width එකට ගියාම menu state එක reset කරනවා
+  window.matchMedia("(min-width: 721px)").addEventListener("change", (e) => {
+    if (e.matches) setMenu(false);
+  });
 }
+
+/* =====================================================
+   EVENTS FILTER
+   ===================================================== */
+document.querySelectorAll(".chip").forEach((chip) =>
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+    const f = chip.dataset.filter;
+
+    document.querySelectorAll("[data-kind]").forEach((el) => {
+      const hide = f !== "all" && el.dataset.kind !== f;
+      el.classList.toggle("hidden", hide);
+      el.classList.remove("pop");
+      if (!hide && !reduceMotion) {
+        void el.offsetWidth; // animation restart
+        el.classList.add("pop");
+        el.addEventListener("animationend", () => el.classList.remove("pop"), { once: true });
+      }
+    });
+  })
+);
+
+/* =====================================================
+   PORTAL TABS
+   ===================================================== */
+const tabs = document.querySelectorAll(".tab");
+function showTab(name) {
+  tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
+  document.querySelectorAll("form[data-panel]").forEach((f) => f.classList.toggle("hidden", f.dataset.panel !== name));
+}
+tabs.forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab)));
+document.querySelectorAll("[data-goto]").forEach((a) =>
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    showTab(a.dataset.goto);
+  })
+);
+if (location.hash === "#register") showTab("register");
 
 function say(form, text, ok) {
-  const m = form ? form.querySelector(".msg") : null;
-  if (!m) return;
+  if (!form) return;
+  let m = form.querySelector(".msg");
+  if (!m) {
+    m = document.createElement("div");
+    m.className = "msg";
+    form.appendChild(m);
+  }
   m.className = "msg " + (ok ? "ok" : "err");
   m.textContent = text;
+}
+
+function setBusy(form, busy) {
+  const submit = form.querySelector('button[type="submit"], .btn');
+  if (submit) submit.disabled = busy;
+}
+
+async function postToSheet(payload) {
+  const response = await fetch(WEB_APP_URL, {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+  if (!response.ok) throw new Error("Request failed: " + response.status);
+  return response.json();
 }
 
 /* =====================================================
    ANIMATIONS
    ===================================================== */
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function initAnimationsAndBar() {
-  if (!document.body) return;
+// scroll progress bar + header shadow
+const bar = document.createElement("div");
+bar.id = "progress";
+document.body.appendChild(bar);
+const siteHeader = document.querySelector("header");
 
-  if (!document.getElementById("progress")) {
-    const bar = document.createElement("div");
-    bar.id = "progress";
-    document.body.appendChild(bar);
+function onScroll() {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  bar.style.transform = "scaleX(" + (max > 0 ? h.scrollTop / max : 0) + ")";
+  if (siteHeader) siteHeader.classList.toggle("scrolled", h.scrollTop > 8);
+}
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
 
-    function updateBar() {
-      const h = document.documentElement;
-      const max = h.scrollHeight - h.clientHeight;
-      bar.style.transform = "scaleX(" + (max > 0 ? h.scrollTop / max : 0) + ")";
-    }
-    window.addEventListener("scroll", updateBar, { passive: true });
-    updateBar();
-  }
+// count-up numbers for the stats (e.g. 40+ -> counts 0..40 then shows +)
+function countUp(el) {
+  if (!el) return;
+  const m = el.textContent.trim().match(/^(\d+)(.*)$/);
+  if (!m || reduceMotion) return;
+  const target = +m[1], suffix = m[2], dur = 1200, t0 = performance.now();
+  (function tick(t) {
+    const p = Math.min((t - t0) / dur, 1);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
 
-  function countUp(el) {
-    if (!el) return;
-    const m = el.textContent.trim().match(/^(\d+)(.*)$/);
-    if (!m || reduceMotion) return;
-    const target = +m[1], suffix = m[2], dur = 1200, t0 = performance.now();
-    (function tick(t) {
-      const p = Math.min((t - t0) / dur, 1);
-      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
-      if (p < 1) requestAnimationFrame(tick);
-    })(t0);
-  }
+// reveal elements as they scroll into view
+const targets = document.querySelectorAll(
+  ".grid-2 > div, .stat, .board-head, .notice, .mission, .values div, .cards .card, section h2, .auth"
+);
 
-  const targets = document.querySelectorAll(
-    ".grid-2 > div, .stat, .board-head, .notice, .mission, .values div, .cards .card, section h2, .auth"
-  );
-  if (!reduceMotion && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
+if (!reduceMotion && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(
+    (entries) => {
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
-        e.target.classList.add("in-view");
-        if (e.target.classList.contains("stat")) countUp(e.target.querySelector("b"));
-        io.unobserve(e.target);
+        const el = e.target;
+        el.classList.add("in-view");
+        if (el.classList.contains("stat")) countUp(el.querySelector("b"));
+        io.unobserve(el);
+
+        // reveal ඉවර වුණාම helper classes ඉවත් කරනවා, එවිට hover effects නිවැරදිව වැඩ කරනවා
+        const d = parseFloat(el.style.getPropertyValue("--d")) || 0;
+        setTimeout(() => {
+          el.classList.remove("reveal", "in-view");
+          el.style.removeProperty("--d");
+        }, (0.7 + d) * 1000 + 120);
       });
-    }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+    },
+    { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+  );
 
-    const seen = new Map();
-    targets.forEach((el) => {
-      if (el.classList.contains("reveal")) return;
-      const i = seen.get(el.parentElement) || 0;
-      seen.set(el.parentElement, i + 1);
-      el.style.setProperty("--d", Math.min(i * 0.1, 0.6) + "s");
-      el.classList.add("reveal");
-      io.observe(el);
-    });
-  }
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initAnimationsAndBar);
-} else {
-  initAnimationsAndBar();
-}
-
-document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => {
-  if (reduceMotion) return;
-  document.querySelectorAll("[data-kind]").forEach((el) => {
-    el.classList.remove("pop");
-    if (!el.classList.contains("hidden")) { void el.offsetWidth; el.classList.add("pop"); }
+  // stagger siblings so they appear one after another
+  const seen = new Map();
+  targets.forEach((el) => {
+    const i = seen.get(el.parentElement) || 0;
+    seen.set(el.parentElement, i + 1);
+    el.style.setProperty("--d", Math.min(i * 0.1, 0.6) + "s");
+    el.classList.add("reveal");
+    io.observe(el);
   });
-}));
+}
 
 /* =====================================================
    GOOGLE SHEETS PORTAL (REGISTER & LOGIN)
    ===================================================== */
-const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYjW0GvehtZUmYMLDYBfr2IlvuWFVfuoeWaFn9IIfbMKetEMqLs6jzTaTvfOfMTTe1ig/exec";
+const loginForm = document.querySelector('form[data-panel="login"]');
+const registerForm = document.querySelector('form[data-panel="register"]');
 
-function initAuthForms() {
-  const loginForm = document.querySelector('form[data-panel="login"]');
-  const registerForm = document.querySelector('form[data-panel="register"]');
+// Register Form Handler
+if (registerForm) {
+  registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-  if (registerForm && !registerForm.dataset.bound) {
-    registerForm.dataset.bound = "1";
-    registerForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    const name = document.getElementById("r-name").value.trim();
+    const email = document.getElementById("r-email").value.trim();
+    const phone = document.getElementById("r-phone").value.trim();
+    const password = document.getElementById("r-pw").value;
+    const confirmPassword = document.getElementById("r-pw2").value;
 
-      const name = document.getElementById("r-name").value.trim();
-      const email = document.getElementById("r-email").value.trim();
-      const phone = document.getElementById("r-phone").value.trim();
-      const password = document.getElementById("r-pw").value;
-      const confirmPassword = document.getElementById("r-pw2").value;
+    if (!name || !email || !phone || !password || !confirmPassword) {
+      say(registerForm, "Please fill in all fields.", false);
+      return;
+    }
 
-      if (!name || !email || !phone || !password || !confirmPassword) {
-        say(registerForm, "Please fill in all fields.", false);
-        return;
-      }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      say(registerForm, "Please enter a valid email address.", false);
+      return;
+    }
 
-      if (!/^[+\d][\d\s-]{6,}$/.test(phone)) {
-        say(registerForm, "Please enter a valid phone number.", false);
-        return;
-      }
+    if (!/^[+\d][\d\s-]{6,}$/.test(phone)) {
+      say(registerForm, "Please enter a valid phone number.", false);
+      return;
+    }
 
-      if (password.length < 8) {
-        say(registerForm, "Password must be at least 8 characters.", false);
-        return;
-      }
+    if (password.length < 8) {
+      say(registerForm, "Password must be at least 8 characters.", false);
+      return;
+    }
 
-      if (password !== confirmPassword) {
-        say(registerForm, "Passwords do not match.", false);
-        return;
-      }
+    if (password !== confirmPassword) {
+      say(registerForm, "Passwords do not match.", false);
+      return;
+    }
 
-      say(registerForm, "Submitting registration...", true);
+    say(registerForm, "Submitting registration...", true);
+    setBusy(registerForm, true);
 
-      try {
-        const response = await fetch(WEB_APP_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "register",
-            name,
-            email,
-            phone,
-            password
-          })
-        });
-
-        const result = await response.json();
-        const isOk = result.status === "success";
-        say(registerForm, result.message, isOk);
-
-        if (isOk) {
-          registerForm.reset();
-        }
-      } catch (err) {
-        say(registerForm, "Network error. Please try again.", false);
-      }
-    });
-  }
-
-  if (loginForm && !loginForm.dataset.bound) {
-    loginForm.dataset.bound = "1";
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const emailOrUser = document.getElementById("l-id").value.trim();
-      const password = document.getElementById("l-pw").value;
-      const remember = loginForm.querySelector('input[name="remember"]')?.checked || false;
-
-      if (!emailOrUser || !password) {
-        say(loginForm, "Please enter your email and password.", false);
-        return;
-      }
-
-      say(loginForm, "Logging in...", true);
-
-      try {
-        const response = await fetch(WEB_APP_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "login",
-            email: emailOrUser,
-            password
-          })
-        });
-
-        const result = await response.json();
-        const isOk = result.status === "success";
-        say(loginForm, result.message, isOk);
-
-        if (isOk) {
-          const userSession = {
-            name: result.name,
-            email: result.email || emailOrUser,
-            phone: result.phone || "",
-            remember
-          };
-          localStorage.setItem("ufc_member", JSON.stringify(userSession));
-          syncAuthNav();
-          window.location.href = "profile.html";
-        }
-      } catch (err) {
-        say(loginForm, "Network error. Please try again.", false);
-      }
-    });
-  }
+    try {
+      const result = await postToSheet({ action: "register", name, email, phone, password });
+      const isOk = result.status === "success";
+      say(registerForm, result.message || (isOk ? "Registration successful." : "Registration failed."), isOk);
+      if (isOk) registerForm.reset();
+    } catch (err) {
+      say(registerForm, "Network error. Please try again.", false);
+    } finally {
+      setBusy(registerForm, false);
+    }
+  });
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initAuthForms);
-} else {
-  initAuthForms();
+// Login Form Handler
+if (loginForm) {
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const emailOrUser = document.getElementById("l-id").value.trim();
+    const password = document.getElementById("l-pw").value;
+    const remember = loginForm.querySelector('input[name="remember"]')?.checked || false;
+
+    if (!emailOrUser || !password) {
+      say(loginForm, "Please enter your email and password.", false);
+      return;
+    }
+
+    say(loginForm, "Logging in...", true);
+    setBusy(loginForm, true);
+
+    try {
+      const result = await postToSheet({ action: "login", email: emailOrUser, password });
+      const isOk = result.status === "success";
+      say(loginForm, result.message || (isOk ? "Login successful." : "Login failed."), isOk);
+
+      if (isOk) {
+        const userSession = {
+          name: result.name,
+          email: result.email || emailOrUser,
+          phone: result.phone || "",
+          remember
+        };
+        localStorage.setItem("ufc_member", JSON.stringify(userSession));
+        syncAuthNav();
+        setTimeout(() => (window.location.href = "profile.html"), 500);
+        return; // redirect වෙනකම් button එක disabled ලෙසම තබනවා
+      }
+    } catch (err) {
+      say(loginForm, "Network error. Please try again.", false);
+    }
+    setBusy(loginForm, false);
+  });
 }
 
-// Auto-inject Liquid Glass Dashboard Button on all pages (except dashboard.html itself)
+/* =====================================================
+   FLOATING DASHBOARD BUTTON (dashboard.html හැර අනෙක් සියලු pages වල)
+   ===================================================== */
 (function injectDashboardFab() {
   if (window.location.pathname.toLowerCase().includes("dashboard.html")) return;
+  if (document.querySelector(".dashboard-fab")) return;
 
-  function addFab() {
-    if (!document.body || document.querySelector(".dashboard-fab")) return;
-    const fab = document.createElement("a");
-    fab.href = "dashboard.html";
-    fab.className = "dashboard-fab";
-    fab.setAttribute("aria-label", "Open Member Dashboard");
-    fab.innerHTML = `<span class="fab-icon">📊</span><span>Dashboard</span>`;
-    document.body.appendChild(fab);
-  }
-
-  if (document.body) {
-    addFab();
-  } else {
-    document.addEventListener("DOMContentLoaded", addFab);
-  }
+  const fab = document.createElement("a");
+  fab.href = "dashboard.html";
+  fab.className = "dashboard-fab";
+  fab.setAttribute("aria-label", "Open Member Dashboard");
+  fab.innerHTML = '<span class="fab-icon">📊</span><span>Dashboard</span>';
+  document.body.appendChild(fab);
 })();
