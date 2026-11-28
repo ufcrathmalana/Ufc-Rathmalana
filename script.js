@@ -385,7 +385,7 @@ if (loginForm) {
 
 /* =====================================================
    LIQUID GLASS SCENE
-   - Desktop / laptop: cursor එක පස්සෙන් ගලන liquid trail + glass lens
+   - Desktop / laptop: වතුර බිංදු lens එකක් (අකුරු zoom කරනවා) + වතුර රැල්ල
    - Phone: වෙනම scene එකක් (scroll එකට ඉහළින් පහළින් ගලන දිය රැල්ල,
      උඩට පාවෙන glass බුබුළු, තට්ටු කළාම jelly effect, ඇල කළාම blobs ගලනවා)
    ===================================================== */
@@ -422,15 +422,30 @@ if (loginForm) {
     queueVars();
   }, { passive: true });
 
-  /* ----- shared: click / tap ripple ----- */
+  /* ----- shared: jelly (ජෙලි) ගැස්සීම -----
+     තට්ටු කළාම / click කළාම එලිමන්ට් එක ජෙලි වගේ ගැස්සෙනවා.
+     ලොකු card වලට අඩුවෙන්, පොඩි බටන් වලට වැඩියෙන් */
+  const JELLY = ".card,.stat,.notice,.d-card,.d-stat,.btn,.chip,.tab,.dashboard-fab,.admin-fab,.a-btn,.d-btn";
+  function jelly(el) {
+    if (!el || !el.animate) return;
+    const w = Math.max(el.offsetWidth, 1);
+    const a = Math.max(0.02, 0.11 * Math.min(1, 120 / w));
+    const sc = (x, y) => ({ scale: (1 + x).toFixed(3) + " " + (1 + y).toFixed(3) });
+    el.animate(
+      [
+        { scale: "1 1" },
+        sc(a, -a * 1.2),
+        sc(-a * 0.8, a),
+        sc(a * 0.4, -a * 0.4),
+        sc(-a * 0.15, a * 0.15),
+        { scale: "1 1" }
+      ],
+      { duration: 650, easing: "cubic-bezier(.3,1.3,.5,1)" }
+    );
+  }
   document.addEventListener("pointerdown", (e) => {
-    if (e.target.closest && e.target.closest(FIELD)) return;
-    const r = document.createElement("span");
-    r.className = "fluid-ripple";
-    r.style.left = e.clientX + "px";
-    r.style.top = e.clientY + "px";
-    document.body.appendChild(r);
-    setTimeout(() => r.remove(), 900);
+    if (!e.target.closest || e.target.closest(FIELD)) return;
+    jelly(e.target.closest(JELLY));
   }, { passive: true });
 
   if (isPhone) phoneScene(); else desktopScene();
@@ -481,24 +496,7 @@ if (loginForm) {
     }
     document.body.appendChild(bubbles);
 
-    // 3) තට්ටු කළාම jelly (ගැස්සෙන) effect එක
-    const JELLY = ".card,.stat,.notice,.d-card,.d-stat,.btn,.chip,.tab,.dashboard-fab,.admin-fab,.a-btn,.d-btn";
-    document.addEventListener("pointerdown", (e) => {
-      const el = e.target.closest && e.target.closest(JELLY);
-      if (!el || !el.animate) return;
-      el.animate(
-        [{ scale: "1" }, { scale: "0.95" }, { scale: "1.035" }, { scale: "0.99" }, { scale: "1" }],
-        { duration: 540, easing: "cubic-bezier(.3,1.4,.5,1)" }
-      );
-    }, { passive: true });
-
-    // 4) ඇඟිල්ල තැබූ card එකේ ආලෝකය
-    document.addEventListener("touchstart", (e) => {
-      const t = e.touches[0];
-      if (t) spotlight(t.clientX, t.clientY, e.target);
-    }, { passive: true });
-
-    // 5) phone එක ඇල කළාම blobs ගලනවා (Android; iPhone එකට අවසර ඕන නිසා නැහැ)
+    // 3) phone එක ඇල කළාම blobs ගලනවා (Android; iPhone එකට අවසර ඕන නිසා නැහැ)
     if ("DeviceOrientationEvent" in window && typeof DeviceOrientationEvent.requestPermission !== "function") {
       let last = 0;
       const clamp = (n) => Math.max(-1, Math.min(1, n));
@@ -516,68 +514,87 @@ if (loginForm) {
 
   /* =====================================================
      DESKTOP SCENE
+     cursor එක පස්සෙන් එන වතුර බිංදුවක් (water drop lens).
+     Chrome / Edge / Brave වල ඒක උඩින් යන අකුරු zoom කරනවා.
+     ඒක යද්දී පිටුපසින් වතුරේ රැල්ලක් වගේ තුනී වළලු පැතිරෙනවා.
      ===================================================== */
   function desktopScene() {
     const INTERACTIVE = "a,button,label,.chip,.tab," + FIELD;
-    let tx = window.innerWidth / 2, ty = window.innerHeight / 3;
-    let lx = tx, ly = ty, raf = 0;
+    const SIZE = 112;     // lens එකේ ප්‍රමාණය (px)
+    const MAGNIFY = 44;   // displacement scale (zoom ප්‍රමාණය)
+    const canZoom = /Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent);
 
-    const N = 7;
-    const ks = [0.36, 0.3, 0.26, 0.22, 0.19, 0.16, 0.13];
-    const from = [239, 68, 68], to = [250, 204, 21];
-
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
-      '<filter id="ufc-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>' +
-      '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/>' +
-      '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>'
-    );
-
-    const trail = document.createElement("div");
-    trail.className = "fluid-trail";
-    trail.setAttribute("aria-hidden", "true");
-    const dots = [];
-    for (let i = 0; i < N; i++) {
-      const t = i / (N - 1);
-      const size = 38 - t * 26;
-      const c = from.map((v, j) => Math.round(v + (to[j] - v) * t));
-      const d = document.createElement("i");
-      d.style.width = d.style.height = size + "px";
-      d.style.background = "rgb(" + c.join(",") + ")";
-      trail.appendChild(d);
-      dots.push({ el: d, x: tx, y: ty, k: ks[i] });
+    // zoom (displacement) map එක canvas එකෙන් හදනවා
+    if (canZoom) {
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = SIZE;
+        const ctx = cv.getContext("2d");
+        const img = ctx.createImageData(SIZE, SIZE);
+        const dev = 0.48;
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const nx = ((x + 0.5) / SIZE) * 2 - 1;
+            const ny = ((y + 0.5) / SIZE) * 2 - 1;
+            const r = Math.hypot(nx, ny);
+            const f = r < 0.82 ? 1 : Math.max(0, (1 - r) / 0.18); // රිම එක ළඟදී ක්‍රමයෙන් අඩු වෙනවා
+            const i = (y * SIZE + x) * 4;
+            img.data[i] = Math.round(127.5 - nx * dev * 255 * f);
+            img.data[i + 1] = Math.round(127.5 - ny * dev * 255 * f);
+            img.data[i + 2] = 128;
+            img.data[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const url = cv.toDataURL("image/png");
+        document.body.insertAdjacentHTML(
+          "beforeend",
+          '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+          '<filter id="ufc-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+          '<feImage href="' + url + '" xlink:href="' + url + '" preserveAspectRatio="none" result="map"/>' +
+          '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + MAGNIFY + '" xChannelSelector="R" yChannelSelector="G"/>' +
+          "</filter></defs></svg>"
+        );
+      } catch (err) {}
     }
-    document.body.appendChild(trail);
 
     const lens = document.createElement("div");
-    lens.className = "fluid-lens";
+    lens.className = "fluid-lens" + (canZoom ? " zoom" : "");
     lens.setAttribute("aria-hidden", "true");
     document.body.appendChild(lens);
 
-    function tick() {
-      let moving = false;
+    let tx = window.innerWidth / 2, ty = window.innerHeight / 3;
+    let lx = tx, ly = ty, raf = 0, seen = false, lastRing = 0, rings = 0;
+
+    function spawnRing(x, y) {
+      if (rings > 12) return;
+      rings++;
+      const r = document.createElement("span");
+      r.className = "water-ring";
+      r.style.left = x + "px";
+      r.style.top = y + "px";
+      document.body.appendChild(r);
+      setTimeout(() => { r.remove(); rings--; }, 1000);
+    }
+
+    function tick(now) {
       const nx = lx + (tx - lx) * 0.2;
       const ny = ly + (ty - ly) * 0.2;
       const dx = nx - lx, dy = ny - ly;
       lx = nx; ly = ny;
       const sp = Math.hypot(dx, dy);
-      const s = Math.min(sp / 38, 0.5);
+      const s = Math.min(sp / 46, 0.35);
       const a = (Math.atan2(dy, dx) * 180) / Math.PI;
       lens.style.transform =
-        "translate3d(" + lx + "px," + ly + "px,0) translate(-50%,-50%) rotate(" + a + "deg) scale(" + (1 + s) + "," + (1 - s * 0.45) + ")";
-      if (Math.hypot(tx - lx, ty - ly) > 0.5) moving = true;
+        "translate3d(" + lx + "px," + ly + "px,0) translate(-50%,-50%) rotate(" + a + "deg) scale(" + (1 + s) + "," + (1 - s * 0.4) + ")";
 
-      let px = tx, py = ty;
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
-        d.x += (px - d.x) * d.k;
-        d.y += (py - d.y) * d.k;
-        d.el.style.transform = "translate3d(" + d.x + "px," + d.y + "px,0) translate(-50%,-50%)";
-        if (Math.hypot(px - d.x, py - d.y) > 0.5) moving = true;
-        px = d.x; py = d.y;
+      // ගමන් කරද්දී වතුර රැල්ල වගේ තුනී වළලු
+      if (sp > 2.2 && now - lastRing > 110 && lens.classList.contains("show")) {
+        spawnRing(lx, ly);
+        lastRing = now;
       }
-      raf = moving ? requestAnimationFrame(tick) : 0;
+
+      raf = Math.hypot(tx - lx, ty - ly) > 0.5 ? requestAnimationFrame(tick) : 0;
     }
     function wake() { if (!raf) raf = requestAnimationFrame(tick); }
 
@@ -595,17 +612,32 @@ if (loginForm) {
         lens.classList.toggle("big", !isField && Boolean(t.closest(INTERACTIVE)));
       }
 
-      if (!trail.classList.contains("on")) {
-        lx = tx; ly = ty;
-        dots.forEach((d) => { d.x = tx; d.y = ty; });
-        trail.classList.add("on");
-      }
+      if (!seen) { seen = true; lx = tx; ly = ty; }
       wake();
     }, { passive: true });
 
     root.addEventListener("mouseleave", () => {
-      trail.classList.remove("on");
+      seen = false;
       lens.classList.remove("show", "big");
     });
+
+    // click කළාම පොඩි jelly බිංදුවක් පැනලා යනවා
+    document.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") return;
+      if (e.target.closest && e.target.closest(FIELD)) return;
+      const r = document.createElement("span");
+      r.className = "fluid-ripple";
+      r.style.left = e.clientX + "px";
+      r.style.top = e.clientY + "px";
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 800);
+    }, { passive: true });
+
+    // බටන් වලට mouse එක ගියාමත් පොඩි ජෙලි ගැස්සීමක්
+    document.addEventListener("pointerover", (e) => {
+      if (e.pointerType !== "mouse" || !e.target.closest) return;
+      const el = e.target.closest(".btn,.chip,.tab,.a-btn,.d-btn,.dashboard-fab,.admin-fab");
+      if (el && !el.contains(e.relatedTarget)) jelly(el);
+    }, { passive: true });
   }
 })();
