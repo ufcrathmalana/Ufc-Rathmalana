@@ -107,6 +107,11 @@ document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("clic
    ===================================================== */
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYjW0GvehtZUmYMLDYBfr2IlvuWFVfuoeWaFn9IIfbMKetEMqLs6jzTaTvfOfMTTe1ig/exec";
 
+// දැනටමත් log වෙලා ඉන්න කෙනෙක් portal page එකට ආවොත් කෙලින්ම profile.html එකට යවනවා
+if (localStorage.getItem("ufc_member") && window.location.pathname.includes("portal.html")) {
+  window.location.href = "profile.html";
+}
+
 const loginForm = document.querySelector('form[data-panel="login"]');
 const registerForm = document.querySelector('form[data-panel="register"]');
 
@@ -201,10 +206,12 @@ if (loginForm) {
       if (isOk) {
         const userSession = {
           name: result.name,
-          email: emailOrUser,
+          email: result.email || emailOrUser,
+          phone: result.phone || "",
           remember
         };
-        localStorage.setItem("ufcMemberSession", JSON.stringify(userSession));
+        localStorage.setItem("ufc_member", JSON.stringify(userSession));
+        window.location.href = "profile.html";
       }
     } catch (err) {
       say(loginForm, "Network error. Please try again.", false);
