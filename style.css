@@ -657,11 +657,12 @@ body .d-seg{background:rgba(254,249,195,.55);backdrop-filter:blur(8px);-webkit-b
    ===================================================== */
 
 /* background blobs cursor එකට අනුව ගමන් කරනවා (parallax) */
-body::before{translate:calc(var(--px,0) * -70px) calc(var(--py,0) * -70px);transition:translate 1s cubic-bezier(.2,.7,.2,1)}
-body::after{translate:calc(var(--px,0) * 90px) calc(var(--py,0) * 90px);transition:translate 1.2s cubic-bezier(.2,.7,.2,1)}
+body::before{translate:calc(var(--px,0) * -70px + var(--scr,0) * 60px) calc(var(--py,0) * -70px + var(--scr,0) * -40px);transition:translate 1s cubic-bezier(.2,.7,.2,1)}
+body::after{translate:calc(var(--px,0) * 90px + var(--scr,0) * -55px) calc(var(--py,0) * 90px + var(--scr,0) * 70px);transition:translate 1.2s cubic-bezier(.2,.7,.2,1)}
 
 /* cursor එක පස්සෙන් ගලන liquid trail (goo) - content පිටුපසින් */
-.fluid-trail{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;filter:url(#ufc-goo)}
+.fluid-trail{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;visibility:hidden;filter:url(#ufc-goo);transition:opacity .45s ease,visibility 0s .45s}
+.fluid-trail.on{opacity:.55;visibility:visible;transition:opacity .35s ease}
 .fluid-trail i{position:absolute;left:0;top:0;border-radius:50%;will-change:transform}
 
 /* cursor glass lens */
@@ -698,7 +699,8 @@ body::after{translate:calc(var(--px,0) * 90px) calc(var(--py,0) * 90px);transiti
 .card:hover::after,.stat:hover::after,.notice:hover::after,.auth:hover::after,
 .d-stat:hover::after,.d-card:hover::after,body .d-panel:hover::after,.a-panel:hover::after{opacity:.85}
 
-/* phone එකේ (touch) trail සහ lens නැහැ, blur අඩුයි */
+/* phone එකේ: පොඩි lens එකක්, ඇඟිල්ලට උඩින් පාවෙනවා */
 @media (hover:none){
-  .fluid-trail,.fluid-lens{display:none}
+  .fluid-lens{width:68px;height:68px}
+  .fluid-lens.big{width:90px;height:90px}
 }
