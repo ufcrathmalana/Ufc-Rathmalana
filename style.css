@@ -74,7 +74,7 @@ nav a.active{background:var(--yel);color:var(--red-d)}
 .card .pad{padding:16px}
 .card h3{font-size:1.05rem;margin-bottom:4px}
 .card p{color:var(--muted);font-size:.93rem}
-.thumb{height:130px;display:grid;place-items:center;font-size:2.4rem;background:linear-gradient(135deg,var(--red),#ef4444)}
+.thumb{height:130px;display:grid;place-items:center;font-size:2.4rem;background:linear-gradient(135deg,var(--red),#ef4444);background-size:200% 200%;overflow:hidden}
 .thumb.y{background:linear-gradient(135deg,var(--yel),#fde047)}
 .thumb.d{background:linear-gradient(135deg,var(--red-d),var(--red))}
 .member{text-align:center;padding:22px 16px}
@@ -120,7 +120,7 @@ footer b{color:var(--yel)}
 footer a{color:var(--yel)}
 
 /* =====================================================
-   ANIMATIONS  (සියලුම animations මෙතැන් සිට / all animations below)
+   ANIMATIONS
    ===================================================== */
 @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -130,10 +130,8 @@ footer a{color:var(--yel)}
 @keyframes pop{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:none}}
 @keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
 
-/* page load */
 body{animation:fadeIn .6s ease both}
 
-/* hero: moving gradient + floating shapes + staggered text */
 .hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--red-d),var(--red),#dc2626,var(--red-d));background-size:300% 300%;animation:drift 12s ease-in-out infinite alternate}
 .hero .container{position:relative;z-index:1}
 .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:var(--yel);opacity:.16;animation:floaty 7s ease-in-out infinite}
@@ -146,28 +144,23 @@ body{animation:fadeIn .6s ease both}
 .hero .actions{animation-delay:.55s}
 .hero h1 em{display:inline-block;animation:wave 3.5s ease-in-out 1.2s infinite;transform-origin:70% 80%}
 
-/* header */
 .brand span:first-child{display:inline-block;transition:transform .6s}
 .brand:hover span:first-child{transform:rotate(360deg) scale(1.2)}
 nav a{transition:background .2s,transform .2s}
 nav a:hover{transform:translateY(-2px)}
 
-/* buttons */
 .btn{transition:transform .2s,box-shadow .2s,background .2s}
 .btn:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(127,29,29,.28)}
 .btn:active{transform:translateY(0)}
 
-/* scroll reveal (JS adds .reveal, then .in-view) */
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .reveal.in-view{opacity:1;transform:none}
 .notice.reveal{transform:translateX(-40px)}
 .notice.reveal.in-view{transform:none}
 
-/* hover effects */
 .card{transition:transform .3s,box-shadow .3s,border-color .3s}
 .card:hover{transform:translateY(-8px);box-shadow:0 14px 28px rgba(127,29,29,.18);border-color:var(--yel-d)}
-.thumb{transition:transform .4s;overflow:hidden}
-.thumb{background-size:200% 200%}
+.thumb{transition:transform .4s}
 .card:hover .thumb{filter:saturate(1.15)}
 .avatar{transition:transform .4s,box-shadow .4s}
 .card:hover .avatar{transform:scale(1.12) rotate(-6deg);box-shadow:0 0 0 6px rgba(250,204,21,.45)}
@@ -180,15 +173,10 @@ nav a:hover{transform:translateY(-2px)}
 .values div:hover{transform:translateY(-4px);background:rgba(255,255,255,.22)}
 .chip{transition:transform .2s,background .2s,color .2s}
 .chip:hover{transform:translateY(-2px)}
-.card .thumb{display:grid}
-.card:hover .thumb{animation:none}
-.thumb{font-size:2.4rem}
 .card:hover .thumb::first-line{font-size:2.9rem}
 
-/* filtered events pop in */
 .pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
 
-/* portal form switch */
 form[data-panel]:not(.hidden){animation:fadeUp .45s ease both}
 .tab{transition:background .25s,color .25s,border-color .25s}
 .auth{transition:box-shadow .3s}
@@ -197,185 +185,130 @@ form[data-panel]:not(.hidden){animation:fadeUp .45s ease both}
 input[type=text],input[type=email],input[type=tel],input[type=password]{transition:border-color .2s,box-shadow .2s}
 input:focus{box-shadow:0 0 0 4px rgba(250,204,21,.45)}
 
-/* scroll progress bar */
 #progress{position:fixed;top:0;left:0;height:4px;width:100%;background:var(--yel);transform:scaleX(0);transform-origin:0 50%;z-index:50}
 
-/* respect users who turn animations off */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .reveal{opacity:1;transform:none}
+  .reveal,.reveal.in-view{opacity:1;transform:none}
 }
 
-.notice-bar {
-  background-color: #FFD000;
-  color: #111111;
-  font-weight: 600;
-  padding: 8px 0;
-}
+.notice-bar{background-color:#FFD000;color:#111111;font-weight:600;padding:8px 0}
+.marquee-box{overflow:hidden;white-space:nowrap;width:100%}
+.marquee-text{display:inline-block;padding-left:100%;animation:moveText 14s linear infinite}
+@keyframes moveText{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 
-.marquee-box {
-  overflow: hidden;
-  white-space: nowrap;
-  width: 100%;
-}
+.menu-btn{position:relative;overflow:hidden;transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1),background-color 0.25s ease}
+.menu-btn:active{transform:scale(0.9)}
+.menu-btn .menu-icon{display:inline-block;transition:transform 0.32s cubic-bezier(0.34,1.56,0.64,1),opacity 0.22s ease}
+.menu-btn .icon-close{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg) scale(0.5);opacity:0;pointer-events:none}
+.menu-btn .icon-menu{transform:rotate(0deg) scale(1);opacity:1}
+.menu-btn[aria-expanded="true"] .icon-menu{transform:rotate(90deg) scale(0.5);opacity:0}
+.menu-btn[aria-expanded="true"] .icon-close{transform:translate(-50%,-50%) rotate(0deg) scale(1.08);opacity:1}
 
-.marquee-text {
-  display: inline-block;
-  padding-left: 100%;
-  animation: moveText 14s linear infinite;
-}
-
-@keyframes moveText {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
-}
-
-.menu-btn {
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
-}
-
-.menu-btn:active {
-  transform: scale(0.9);
-}
-
-.menu-btn .menu-icon {
-  display: inline-block;
-  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
-}
-
-.menu-btn .icon-close {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-90deg) scale(0.5);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.menu-btn .icon-menu {
-  transform: rotate(0deg) scale(1);
-  opacity: 1;
-}
-
-/* Menu open වුණාම */
-.menu-btn[aria-expanded="true"] .icon-menu {
-  transform: rotate(90deg) scale(0.5);
-  opacity: 0;
-}
-
-.menu-btn[aria-expanded="true"] .icon-close {
-  transform: translate(-50%, -50%) rotate(0deg) scale(1.08);
-  opacity: 1;
-
-  /* Liquid Glass Card Effect */
-.liquid-glass {
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 208, 0, 0.45);
-  border-radius: 16px;
-}
 /* =====================================================
-   LIQUID GLASS FLOATING DASHBOARD BUTTON
+   LIQUID GLASS STYLES
    ===================================================== */
-.dashboard-fab {
-  position: fixed;
-  right: 22px;
-  bottom: 24px;
-  z-index: 999;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 20px;
-  border-radius: 999px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: #ffffff;
-  
-  /* Heavy Liquid Glass + Red & Gold Glow */
-  background: linear-gradient(
-    135deg,
-    rgba(255, 16, 16, 0.72),
-    rgba(165, 12, 12, 0.62)
-  );
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
-  border: 1.5px solid rgba(255, 208, 0, 0.65);
+.liquid-glass{
+  background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,208,0,.14));
+  backdrop-filter:blur(20px) saturate(190%);
+  -webkit-backdrop-filter:blur(20px) saturate(190%);
+  border:1px solid rgba(255,255,255,.45);
   box-shadow:
-    0 12px 30px rgba(255, 16, 16, 0.28),
-    0 4px 12px rgba(0, 0, 0, 0.18),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
-    inset 0 -2px 6px rgba(255, 208, 0, 0.25);
-  overflow: hidden;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.28s ease,
-              border-color 0.28s ease;
+    0 14px 34px rgba(127,29,29,.16),
+    inset 0 1.5px 1px rgba(255,255,255,.65),
+    inset 0 -2px 8px rgba(255,208,0,.28);
+  border-radius:16px;
 }
 
-/* Liquid Glass Specular Shine Sweep */
-.dashboard-fab::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -110%;
-  width: 65%;
-  height: 100%;
-  background: linear-gradient(
+.dashboard-fab{
+  position:fixed;
+  right:22px;
+  bottom:24px;
+  z-index:999;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 20px;
+  border-radius:999px;
+  text-decoration:none;
+  font-weight:700;
+  font-size:.95rem;
+  color:#ffffff;
+  background:linear-gradient(
+    135deg,
+    rgba(255,16,16,.58),
+    rgba(127,29,29,.48)
+  );
+  backdrop-filter:blur(22px) saturate(210%) contrast(1.06);
+  -webkit-backdrop-filter:blur(22px) saturate(210%) contrast(1.06);
+  border:1.5px solid rgba(255,255,255,.52);
+  box-shadow:
+    0 14px 32px rgba(127,29,29,.28),
+    0 0 0 1px rgba(255,208,0,.45),
+    inset 0 1.5px 1.5px rgba(255,255,255,.72),
+    inset 0 -3px 8px rgba(255,208,0,.35);
+  overflow:hidden;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .28s ease,background .28s ease;
+}
+
+.dashboard-fab::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-115%;
+  width:70%;
+  height:100%;
+  background:linear-gradient(
     120deg,
     transparent,
-    rgba(255, 255, 255, 0.45),
-    rgba(255, 208, 0, 0.25),
+    rgba(255,255,255,.55),
+    rgba(255,208,0,.32),
     transparent
   );
-  transition: left 0.6s ease;
+  transition:left .65s ease;
 }
 
-.dashboard-fab:hover {
-  transform: translateY(-4px) scale(1.03);
-  border-color: #FFD000;
+.dashboard-fab:hover{
+  transform:translateY(-4px) scale(1.04);
+  background:linear-gradient(
+    135deg,
+    rgba(255,16,16,.72),
+    rgba(127,29,29,.62)
+  );
+  border-color:rgba(255,208,0,.9);
   box-shadow:
-    0 16px 36px rgba(255, 16, 16, 0.38),
-    0 0 0 4px rgba(255, 208, 0, 0.25),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.7);
+    0 18px 38px rgba(127,29,29,.36),
+    0 0 0 4px rgba(255,208,0,.28),
+    inset 0 1.5px 1.5px rgba(255,255,255,.85);
 }
 
-.dashboard-fab:hover::before {
-  left: 140%;
+.dashboard-fab:hover::before{
+  left:145%;
 }
 
-.dashboard-fab:active {
-  transform: translateY(-1px) scale(0.98);
+.dashboard-fab:active{
+  transform:translateY(-1px) scale(.98);
 }
 
-.dashboard-fab .fab-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(255, 208, 0, 0.92);
-  color: #7f0000;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.95rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+.dashboard-fab .fab-icon{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,208,0,.92));
+  color:#7f0000;
+  border:1px solid rgba(255,255,255,.75);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:.95rem;
+  box-shadow:0 3px 10px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.8);
 }
 
-@media (max-width: 600px) {
-  .dashboard-fab {
-    right: 16px;
-    bottom: 18px;
-    padding: 11px 16px;
-    font-size: 0.88rem;
+@media (max-width:600px){
+  .dashboard-fab{
+    right:16px;
+    bottom:18px;
+    padding:11px 16px;
+    font-size:.88rem;
   }
 }
-
