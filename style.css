@@ -284,4 +284,98 @@ input:focus{box-shadow:0 0 0 4px rgba(250,204,21,.45)}
     inset 0 1px 0 rgba(255, 208, 0, 0.45);
   border-radius: 16px;
 }
+/* =====================================================
+   LIQUID GLASS FLOATING DASHBOARD BUTTON
+   ===================================================== */
+.dashboard-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 999;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #ffffff;
+  
+  /* Heavy Liquid Glass + Red & Gold Glow */
+  background: linear-gradient(
+    135deg,
+    rgba(255, 16, 16, 0.72),
+    rgba(165, 12, 12, 0.62)
+  );
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1.5px solid rgba(255, 208, 0, 0.65);
+  box-shadow:
+    0 12px 30px rgba(255, 16, 16, 0.28),
+    0 4px 12px rgba(0, 0, 0, 0.18),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 6px rgba(255, 208, 0, 0.25);
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.28s ease;
+}
+
+/* Liquid Glass Specular Shine Sweep */
+.dashboard-fab::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -110%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 208, 0, 0.25),
+    transparent
+  );
+  transition: left 0.6s ease;
+}
+
+.dashboard-fab:hover {
+  transform: translateY(-4px) scale(1.03);
+  border-color: #FFD000;
+  box-shadow:
+    0 16px 36px rgba(255, 16, 16, 0.38),
+    0 0 0 4px rgba(255, 208, 0, 0.25),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.7);
+}
+
+.dashboard-fab:hover::before {
+  left: 140%;
+}
+
+.dashboard-fab:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.dashboard-fab .fab-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 208, 0, 0.92);
+  color: #7f0000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 600px) {
+  .dashboard-fab {
+    right: 16px;
+    bottom: 18px;
+    padding: 11px 16px;
+    font-size: 0.88rem;
+  }
+}
 
