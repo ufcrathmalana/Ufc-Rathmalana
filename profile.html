@@ -33,11 +33,14 @@
         .navbar {
             background: linear-gradient(90deg, var(--primary-dark), var(--primary));
             color: white;
-            padding: 15px 30px;
+            padding: 14px 32px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
             box-shadow: 0 4px 15px rgba(255, 16, 16, 0.22);
+            border-bottom: 2px solid var(--accent);
             position: sticky;
             top: 0;
             z-index: 100;
@@ -45,44 +48,72 @@
 
         .navbar .brand {
             font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--accent);
+            font-weight: 800;
+            color: white;
             text-decoration: none;
             letter-spacing: 0.3px;
-            transition: transform 0.25s ease;
+            white-space: nowrap;
+            transition: transform 0.25s ease, color 0.25s ease;
+        }
+
+        .navbar .brand span {
+            color: var(--accent);
         }
 
         .navbar .brand:hover {
             transform: scale(1.03);
+            color: var(--accent);
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
         }
 
         .navbar .nav-links a {
             color: white;
             text-decoration: none;
-            margin-left: 22px;
-            font-weight: 500;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.94rem;
+            font-weight: 600;
             position: relative;
-            padding-bottom: 4px;
-            transition: color 0.25s ease;
+            white-space: nowrap;
+            transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
         }
 
         .navbar .nav-links a::after {
             content: "";
             position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 0%;
+            left: 12px;
+            right: 12px;
+            bottom: 3px;
             height: 2px;
             background-color: var(--accent);
-            transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .navbar .nav-links a:hover {
             color: var(--accent);
+            background-color: rgba(255, 255, 255, 0.08);
         }
 
         .navbar .nav-links a:hover::after {
-            width: 100%;
+            transform: scaleX(1);
+        }
+
+        .navbar .nav-links a.active {
+            background-color: var(--accent);
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+
+        .navbar .nav-links a.active::after {
+            display: none;
         }
 
         /* Container & Card Entry Animation */
@@ -280,13 +311,17 @@
             transform: translateY(0px) scale(0.99);
         }
 
-        @media (max-width: 520px) {
+        @media (max-width: 768px) {
             .navbar {
-                padding: 14px 18px;
+                padding: 12px 16px;
+                gap: 10px;
+            }
+            .navbar .nav-links {
+                gap: 4px;
             }
             .navbar .nav-links a {
-                margin-left: 12px;
-                font-size: 0.9rem;
+                padding: 6px 9px;
+                font-size: 0.84rem;
             }
             .profile-body {
                 padding: 22px 18px 26px;
@@ -297,15 +332,15 @@
 <body>
 
     <nav class="navbar">
-        <a href="index.html" class="brand">★ Unity For Children</a>
+        <a href="index.html" class="brand"><span>★</span> Unity For Children</a>
         <div class="nav-links">
-        <a href="index.html" >Home</a>
-        <a href="about.html">About &amp; Events</a>
-        <a href="portal.html" >Member Portal</a>
-        <a href="https://forms.gle/MLoTQ1yiLUc4VQkbA" >Register With G Form</a>
-        <a href="contact.html">Contact Us</a>
-        <a href="past.html">Past Events</a>
-        <a href="profile.html"  class="active>Profile </a>
+            <a href="index.html">Home</a>
+            <a href="index.html#about">About &amp; Events</a>
+            <a href="portal.html">Member Portal</a>
+            <a href="index.html#register-gform">Register With G Form</a>
+            <a href="index.html#contact">Contact Us</a>
+            <a href="index.html#past-events">Past Events</a>
+            <a href="profile.html" class="active">Profile</a>
         </div>
     </nav>
 
@@ -339,7 +374,6 @@
         window.onload = function() {
             const rawMember = localStorage.getItem("ufc_member");
 
-            // Login වෙලා නැත්නම් කෙලින්ම portal.html වෙත යවනවා
             if (!rawMember) {
                 window.location.href = "portal.html";
                 return;
