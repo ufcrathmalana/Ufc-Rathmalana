@@ -472,3 +472,147 @@ footer a:hover{color:#fff}
     font-size: 0.88rem;
   }
 }
+
+/* =====================================================
+   MOBILE VIEW FIXES + HEADER SCROLL SHADOW
+   ===================================================== */
+body{overflow-x:clip}
+header{transition:box-shadow .3s ease}
+header.scrolled{box-shadow:0 6px 18px rgba(127,29,29,.35)}
+.notice>div{min-width:0}
+.notice p{overflow-wrap:anywhere}
+
+@media(max-width:720px){
+  .container{padding:0 16px}
+  section{padding:40px 0}
+  h2{font-size:1.5rem}
+  .nav{height:60px}
+  .brand{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 64px)}
+  nav{top:60px;max-height:calc(100vh - 64px);overflow-y:auto;box-shadow:0 14px 24px rgba(0,0,0,.25)}
+  nav a{display:block;padding:12px 14px}
+  nav a::after{display:none}
+  .hero{padding:48px 0}
+  .page-hero{padding:36px 0}
+  .hero p{font-size:1rem}
+  .hero .actions .btn{flex:1 1 100%;text-align:center}
+  .hero::before{width:180px;height:180px;right:-70px;top:-60px}
+  .board-head{align-items:flex-start}
+  .notice{gap:12px;padding:14px}
+  .date{width:56px}
+  .notice.reveal{transform:translateX(-24px)}
+  .mission{padding:24px 18px;border-radius:14px}
+  .tabs-lite{flex-wrap:wrap}
+  .auth{border-radius:14px}
+  form{padding:18px}
+  input[type=text],input[type=email],input[type=tel],input[type=password]{font-size:16px}
+  footer .row{flex-direction:column}
+  .dashboard-fab{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+}
+
+/* page එක පැත්තට scroll වෙන එක නවත්තනවා */
+html{overflow-x:hidden;max-width:100%}
+
+/* =====================================================
+   FLUID GLASS SCENE  (Liquid / Fluid Glass theme)
+   පිටුව පිටුපස ගලන liquid blobs + ඉස්සරහට frosted glass surfaces
+   ===================================================== */
+@keyframes blobMorph{
+  0%,100%{border-radius:42% 58% 63% 37% / 45% 38% 62% 55%}
+  25%{border-radius:58% 42% 38% 62% / 55% 62% 38% 45%}
+  50%{border-radius:38% 62% 55% 45% / 62% 45% 55% 38%}
+  75%{border-radius:62% 38% 45% 55% / 38% 55% 45% 62%}
+}
+@keyframes blobDriftA{
+  0%,100%{transform:translate(0,0) rotate(0deg) scale(1)}
+  33%{transform:translate(22vw,14vh) rotate(120deg) scale(1.15)}
+  66%{transform:translate(8vw,34vh) rotate(240deg) scale(.92)}
+}
+@keyframes blobDriftB{
+  0%,100%{transform:translate(0,0) rotate(0deg) scale(1)}
+  33%{transform:translate(-24vw,-16vh) rotate(-110deg) scale(1.12)}
+  66%{transform:translate(-8vw,-36vh) rotate(-230deg) scale(.9)}
+}
+
+/* ගලන liquid blobs (fixed background layer) */
+body::before,body::after{
+  content:"";position:fixed;z-index:-1;pointer-events:none;
+  width:58vmax;height:58vmax;filter:blur(46px);will-change:transform,border-radius;
+}
+body::before{
+  top:-16vmax;left:-16vmax;
+  background:linear-gradient(135deg,rgba(239,68,68,.48),rgba(185,28,28,.34) 55%,rgba(250,204,21,.38));
+  animation:blobMorph 15s ease-in-out infinite,blobDriftA 28s ease-in-out infinite;
+}
+body::after{
+  right:-18vmax;bottom:-18vmax;
+  background:linear-gradient(315deg,rgba(250,204,21,.55),rgba(253,224,71,.36) 50%,rgba(239,68,68,.3));
+  animation:blobMorph 18s ease-in-out -6s infinite,blobDriftB 32s ease-in-out infinite;
+}
+
+/* header: frosted glass */
+header{
+  background:rgba(185,28,28,.8);
+  backdrop-filter:blur(16px) saturate(170%);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);
+}
+@media(max-width:720px){
+  nav{background:rgba(127,29,29,.94)}
+}
+
+/* glass surfaces */
+.card,.stat,.notice,.auth{
+  position:relative;
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(16px) saturate(170%);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);
+  box-shadow:0 10px 30px rgba(127,29,29,.12),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(250,204,21,.28);
+}
+.card,.stat,.auth{border-color:rgba(255,255,255,.75)}
+.notice{border-top-color:rgba(255,255,255,.75);border-right-color:rgba(255,255,255,.75);border-bottom-color:rgba(255,255,255,.75)}
+.notice.urgent{background:rgba(255,251,230,.62)}
+.board{background:rgba(254,249,195,.45)}
+.tabs{background:rgba(254,226,226,.55)}
+.tab[aria-selected="true"]{background:rgba(255,255,255,.7)}
+input[type=text],input[type=email],input[type=tel],input[type=password]{background:rgba(255,253,245,.7)}
+
+/* mission + values: red glass */
+.mission{box-shadow:0 14px 34px rgba(127,29,29,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.values div{
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.32);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
+}
+
+/* liquid sheen: hover කරද්දී glass එක උඩින් ආලෝකයක් ගලනවා */
+.card::before,.stat::before,.notice::before,.auth::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.6) 46%,rgba(255,255,255,.15) 54%,transparent 68%);
+  background-size:260% 100%;background-position:140% 0;
+  transition:background-position .9s cubic-bezier(.2,.7,.2,1);
+}
+.card:hover::before,.stat:hover::before,.notice:hover::before,.auth:hover::before{background-position:-40% 0}
+
+/* dashboard page glass (inline styles ට වඩා specificity වැඩි) */
+body .d-panel{
+  background:rgba(255,255,255,.62);
+  backdrop-filter:blur(18px) saturate(170%);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);
+  border-color:rgba(255,255,255,.75);
+  border-top-color:var(--red);
+}
+body .d-card{background:rgba(255,255,255,.66);border-color:rgba(255,255,255,.8)}
+body .d-seg{background:rgba(254,249,195,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+
+/* mobile: blobs සහ blur අඩු කරනවා (phone එක ලෙහෙසියෙන් වැඩ කරන්න) */
+@media(max-width:720px){
+  body::before,body::after{width:78vmax;height:78vmax;filter:blur(32px)}
+  .card,.stat,.notice,.auth{backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%)}
+}
+
+/* backdrop-filter නැති browsers වලට වැඩි opacity එකක් */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  header{background:var(--red)}
+  .card,.stat,.notice,.auth{background:rgba(255,255,255,.92)}
+  body .d-panel{background:rgba(255,255,255,.95)}
+}
