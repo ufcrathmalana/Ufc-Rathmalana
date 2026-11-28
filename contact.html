@@ -88,6 +88,72 @@
       margin: 0 auto 20px auto;
       color: #dddddd;
     }
+
+  @keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.contact-hero .container {
+  animation: fadeSlideUp 0.7s ease-out both;
+}
+
+.contact-card {
+  animation: fadeSlideUp 0.7s ease-out both;
+}
+
+.contact-card:nth-child(1) {
+  animation-delay: 0.15s;
+}
+
+.contact-card:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.contact-card:nth-child(3) {
+  animation-delay: 0.45s;
+}
+
+.contact-card:hover .contact-icon {
+  transform: scale(1.18) rotate(-4deg);
+  transition: transform 0.25s ease;
+}
+
+.contact-icon {
+  transition: transform 0.25s ease;
+}
+
+.contact-btn {
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(255, 208, 0, 0.35);
+}
+
+.form-banner {
+  animation: fadeSlideUp 0.8s ease-out 0.5s both;
+}
+
+.form-banner .contact-btn {
+  animation: gentlePulse 2.4s ease-in-out infinite;
+}
   </style>
 </head>
 <body>
