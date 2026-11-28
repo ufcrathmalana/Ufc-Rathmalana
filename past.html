@@ -1,153 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Past Events | UFC</title>
-  <link rel="icon" type="image/png" href="ufclogo.png" />
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    .pe-body {
-      background-color: #101216;
-      color: #f4f6f8;
-      margin: 0;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Unity For Children | Past Events</title>
+<link rel="icon" type="image/png" href="ufclogo.png" />
+<link rel="stylesheet" href="style.css" />
+<style>
+  .pe-section {
+    margin-bottom: 48px;
+  }
 
-    .pe-hero {
-      padding: 56px 20px 32px;
-      text-align: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      background: linear-gradient(180deg, rgba(255, 16, 16, 0.12), transparent);
-    }
+  .pe-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid rgba(255, 16, 16, 0.16);
+  }
 
-    .pe-hero h1 {
-      margin: 0 0 10px;
-      font-size: 2.4rem;
-    }
+  .pe-title-row h2 {
+    margin: 0;
+    color: var(--primary-dark, #b71c1c);
+    font-size: 1.55rem;
+  }
 
-    .pe-hero p {
-      margin: 0 auto;
-      max-width: 600px;
-      color: #b5becb;
-    }
+  .pe-badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: rgba(255, 208, 0, 0.25);
+    border: 1px solid #e0b200;
+    color: #1f1f1f;
+  }
 
-    .pe-container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 36px 20px 64px;
-    }
+  .pe-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+  }
 
-    .pe-section {
-      margin-bottom: 52px;
-    }
+  .pe-card {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-top: 4px solid #FF1010;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 0;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.07);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
 
-    .pe-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    }
+  .pe-card:hover {
+    transform: translateY(-5px);
+    border-top-color: #FFD000;
+    box-shadow: 0 14px 28px rgba(255, 16, 16, 0.14);
+  }
 
-    .pe-title-row h2 {
-      margin: 0;
-      color: #ffd000;
-      font-size: 1.6rem;
-    }
+  .pe-card img {
+    display: block;
+    width: 100%;
+    height: 290px;
+    object-fit: cover;
+  }
 
-    .pe-badge {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      background: rgba(255, 16, 16, 0.18);
-      border: 1px solid #ffd000;
-      color: #ffffff;
-    }
+  .pe-caption {
+    padding: 14px 16px;
+    color: #222;
+    font-size: 0.96rem;
+    font-weight: 600;
+    background: #fff;
+  }
 
+  @media (max-width: 768px) {
     .pe-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 22px;
-    }
-
-    .pe-card {
-      background: #181c23;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      overflow: hidden;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .pe-card:hover {
-      transform: translateY(-5px);
-      border-color: #ffd000;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+      grid-template-columns: 1fr;
     }
 
     .pe-card img {
-      display: block;
-      width: 100%;
-      height: 290px;
-      object-fit: cover;
+      height: 230px;
     }
-
-    .pe-caption {
-      padding: 14px 16px;
-      color: #d0d7e2;
-      font-size: 0.95rem;
-    }
-
-    @media (max-width: 768px) {
-      .pe-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .pe-card img {
-        height: 230px;
-      }
-    }
-    
-
-  </style>
+  }
+</style>
 </head>
-<body class="pe-body">
-  <header>
-    <div class="container nav">
-      <a class="brand" href="index.html">
-        <span>UFC</span>
-      </a>
-      <button class="menu-btn" aria-label="Menu" aria-expanded="false">
-  <span class="menu-icon icon-menu">☰</span>
-  <span class="menu-icon icon-close">✕</span>
-</button>
-      <nav aria-label="Main">
-        <ul>
+<body>
+<header>
+  <div class="container nav">
+    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">[Society Name]</span></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">
+      <span class="menu-icon icon-menu">☰</span>
+      <span class="menu-icon icon-close">✕</span>
+    </button>
+    <nav aria-label="Main">
+      <ul>
         <li><a href="index.html">Home</a></li>
-        <li><a href="about.html" >About &amp; Events</a></li>
-        <li><a href="portal.html" >Member Portal</a></li>
-        <li><a href="https://forms.gle/MLoTQ1yiLUc4VQkbA" >Register With G Form</a></li>
+        <li><a href="about.html">About &amp; Events</a></li>
+        <li><a href="portal.html">Member Portal</a></li>
+        <li><a href="https://forms.gle/MLoTQ1yiLUc4VQkbA">Register With G Form</a></li>
         <li><a href="contact.html">Contact Us</a></li>
         <li><a href="past.html" class="active">Past Events</a></li>
         <li><a href="profile.html">Profile</a></li>
       </ul>
-      </nav>
-    </div>
-  </header>
+    </nav>
+  </div>
+</header>
 
-  <main>
-    <section class="pe-hero">
-      <h1>Past Events</h1>
+<main>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">Gallery</span>
+      <h1>Past <em>Events</em></h1>
       <p>Memories and highlights from Crick 26' and Trip Trinco 26'.</p>
-    </section>
+    </div>
+  </section>
 
-    <div class="pe-container">
-      <section class="pe-section">
+  <section>
+    <div class="container">
+      <div class="pe-section">
         <div class="pe-title-row">
           <h2>Crick 26'</h2>
-          <span class="pe-badge">2 Photos</span>
+          <span class="pe-badge">3 Photos</span>
         </div>
         <div class="pe-grid">
           <figure class="pe-card">
@@ -155,17 +131,17 @@
             <figcaption class="pe-caption">Crick 26' — Champions</figcaption>
           </figure>
           <figure class="pe-card">
-            <img src="Crick 27'. (3)jpeg.jpeg" alt="Crick 26 photo 1" />
+            <img src="Crick 27'. (3)jpeg.jpeg" alt="Crick 26 photo 2" />
             <figcaption class="pe-caption">Crick 26' — Champions Team</figcaption>
           </figure>
           <figure class="pe-card">
-            <img src="Crick%2026%27%20%282%29.jpeg" alt="Crick 26 photo 2" />
+            <img src="Crick%2026%27%20%282%29.jpeg" alt="Crick 26 photo 3" />
             <figcaption class="pe-caption">Crick 26' — Day Time</figcaption>
           </figure>
         </div>
-      </section>
+      </div>
 
-      <section class="pe-section">
+      <div class="pe-section">
         <div class="pe-title-row">
           <h2>Trip Trinco 26'</h2>
           <span class="pe-badge">2 Photos</span>
@@ -180,10 +156,18 @@
             <figcaption class="pe-caption">Trip Trinco 26' — Male Crew</figcaption>
           </figure>
         </div>
-      </section>
+      </div>
     </div>
-  </main>
+  </section>
+</main>
 
-  <script src="script.js"></script>
+<footer>
+  <div class="container row">
+    <div><b class="society-name">[Society Name]</b><br>Rathmalana East,Kothalawala pura<br>ufcrathmalana@gmai.com ·+94 000 0000</div>
+    <div>© <span class="year"></span> <span class="society-name">[Society Name]</span>. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
