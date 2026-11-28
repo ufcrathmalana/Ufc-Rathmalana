@@ -660,33 +660,50 @@ body .d-seg{background:rgba(254,249,195,.55);backdrop-filter:blur(8px);-webkit-b
 body::before{translate:calc(var(--px,0) * -70px + var(--scr,0) * 60px) calc(var(--py,0) * -70px + var(--scr,0) * -40px);transition:translate 1s cubic-bezier(.2,.7,.2,1)}
 body::after{translate:calc(var(--px,0) * 90px + var(--scr,0) * -55px) calc(var(--py,0) * 90px + var(--scr,0) * 70px);transition:translate 1.2s cubic-bezier(.2,.7,.2,1)}
 
-/* cursor එක පස්සෙන් ගලන liquid trail (goo) - content පිටුපසින් */
-.fluid-trail{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;visibility:hidden;filter:url(#ufc-goo);transition:opacity .45s ease,visibility 0s .45s}
-.fluid-trail.on{opacity:.55;visibility:visible;transition:opacity .35s ease}
-.fluid-trail i{position:absolute;left:0;top:0;border-radius:50%;will-change:transform}
-
-/* cursor glass lens */
+/* cursor එක පස්සෙන් එන වතුර බිංදුව (water drop lens) */
 .fluid-lens{
-  position:fixed;left:0;top:0;width:84px;height:84px;border-radius:50%;
+  position:fixed;left:0;top:0;width:112px;height:112px;border-radius:50%;
   pointer-events:none;z-index:998;opacity:0;will-change:transform;
-  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,.08) 45%,rgba(250,204,21,.14) 70%,rgba(239,68,68,.1));
-  border:1.5px solid rgba(255,255,255,.7);
-  box-shadow:0 10px 30px rgba(127,29,29,.22),inset 0 2px 3px rgba(255,255,255,.8),inset 0 -6px 14px rgba(250,204,21,.3);
-  backdrop-filter:saturate(1.7) brightness(1.1) contrast(1.04);
-  -webkit-backdrop-filter:saturate(1.7) brightness(1.1) contrast(1.04);
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.5),rgba(255,255,255,.06) 38%,transparent 62%);
+  border:1.5px solid rgba(255,255,255,.85);
+  box-shadow:0 10px 26px rgba(60,30,30,.2),0 0 0 1px rgba(127,29,29,.12),inset 0 2px 4px rgba(255,255,255,.95),inset 0 -10px 18px rgba(255,255,255,.2);
+  backdrop-filter:saturate(1.15) brightness(1.04);
+  -webkit-backdrop-filter:saturate(1.15) brightness(1.04);
   transition:opacity .35s ease,width .3s cubic-bezier(.34,1.56,.64,1),height .3s cubic-bezier(.34,1.56,.64,1);
 }
-.fluid-lens.show{opacity:1}
-.fluid-lens.big{width:116px;height:116px}
-
-/* click / tap liquid ripple */
-.fluid-ripple{
-  position:fixed;z-index:997;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:none;
-  border:2px solid rgba(250,204,21,.95);
-  background:radial-gradient(circle,rgba(255,255,255,.55),rgba(239,68,68,.14) 60%,transparent 72%);
-  animation:fluidRipple .85s cubic-bezier(.2,.7,.2,1) forwards;
+/* Chrome / Edge / Brave: lens එක යට තියෙන අකුරු zoom කරනවා */
+.fluid-lens.zoom{
+  backdrop-filter:url(#ufc-lens) saturate(1.12);
+  -webkit-backdrop-filter:url(#ufc-lens) saturate(1.12);
 }
-@keyframes fluidRipple{0%{transform:scale(.4);opacity:.95}100%{transform:scale(9);opacity:0}}
+.fluid-lens.show{opacity:1}
+.fluid-lens.big{width:128px;height:128px}
+
+/* ගමන් කරද්දී වතුර රැල්ල වගේ තුනී වළලු */
+.water-ring{
+  position:fixed;z-index:996;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;
+  border:1.5px solid rgba(255,255,255,.8);
+  box-shadow:0 0 0 1px rgba(127,29,29,.12),inset 0 0 0 1px rgba(127,29,29,.08);
+  animation:waterRing 1s cubic-bezier(.2,.7,.2,1) forwards;
+}
+@keyframes waterRing{0%{transform:scale(.4);opacity:.85}100%{transform:scale(2.6);opacity:0}}
+
+/* click කළාම එන පොඩි jelly බිංදුව (desktop) */
+.fluid-ripple{
+  position:fixed;z-index:997;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(250,204,21,.75) 45%,rgba(239,68,68,.6));
+  border:1.5px solid rgba(255,255,255,.85);
+  box-shadow:0 4px 12px rgba(185,28,28,.25),inset 0 -3px 6px rgba(185,28,28,.25);
+  animation:jellyDrop .75s cubic-bezier(.3,1.3,.5,1) forwards;
+}
+@keyframes jellyDrop{
+  0%{transform:scale(.2);opacity:.95}
+  22%{transform:scale(1.9,1.15)}
+  40%{transform:scale(1.05,1.75)}
+  58%{transform:scale(1.6,1.25)}
+  78%{transform:scale(1.25,1.4);opacity:.75}
+  100%{transform:scale(1.6);opacity:0}
+}
 
 /* glass surfaces මත cursor එක පස්සෙන් එන ආලෝකය (spotlight) */
 .d-stat,body .d-panel,.a-panel{position:relative}
@@ -730,7 +747,3 @@ body::after{translate:calc(var(--px,0) * 90px + var(--scr,0) * -55px) calc(var(-
   90%{opacity:.95}
   100%{transform:translate3d(var(--dx,0px),-118vh,0) scale(1.08);opacity:0}
 }
-
-/* phone එකේ ඇඟිල්ල තිබ්බම ආලෝකය පෙනෙන්න */
-.is-phone .card:active::after,.is-phone .stat:active::after,.is-phone .notice:active::after,
-.is-phone .d-card:active::after,.is-phone .d-stat:active::after{opacity:.85}
