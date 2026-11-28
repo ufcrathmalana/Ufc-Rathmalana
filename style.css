@@ -273,3 +273,12 @@ input:focus{box-shadow:0 0 0 4px rgba(250,204,21,.45)}
   transform: translate(-50%, -50%) rotate(0deg) scale(1.08);
   opacity: 1;
 }
+
+.local-video {
+  width: 100%;
+  max-width: 720px;
+  border-radius: 14px;
+  display: block;
+  margin: 0 auto;
+  background: #000;
+}
