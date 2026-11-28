@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Profile | Unity For Children</title>
+    <style>
+        :root {
+            --primary: #FF1010;
+            --primary-dark: #b71c1c;
+            --accent: #FFD000;
+            --bg-light: #f4f4f9;
+            --text-dark: #222;
+            --text-muted: #666;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, rgba(255, 208, 0, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(255, 16, 16, 0.12), transparent 50%),
+                        var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(255, 16, 16, 0.22);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar .brand {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            letter-spacing: 0.3px;
+            transition: transform 0.25s ease;
+        }
+
+        .navbar .brand:hover {
+            transform: scale(1.03);
+        }
+
+        .navbar .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 22px;
+            font-weight: 500;
+            position: relative;
+            padding-bottom: 4px;
+            transition: color 0.25s ease;
+        }
+
+        .navbar .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--accent);
+            transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .navbar .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .navbar .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Container & Card Entry Animation */
+        .container {
+            max-width: 600px;
+            margin: 48px auto;
+            padding: 0 20px;
+        }
+
+        @keyframes cardEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(28px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.09);
+            overflow: hidden;
+            border-top: 6px solid var(--primary);
+            animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 34px 20px 28px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Avatar Float & Hover */
+        @keyframes floatSlow {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .avatar {
+            width: 84px;
+            height: 84px;
+            background-color: var(--accent);
+            color: var(--primary-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0 auto 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            animation: floatSlow 3.4s ease-in-out infinite;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+            cursor: default;
+        }
+
+        .avatar:hover {
+            transform: scale(1.08) translateY(-4px);
+            box-shadow: 0 0 0 6px rgba(255, 208, 0, 0.35), 0 10px 22px rgba(0, 0, 0, 0.25);
+        }
+
+        .profile-header h2 {
+            margin-bottom: 6px;
+            font-size: 1.65rem;
+            font-weight: 700;
+        }
+
+        /* Badge Pulse */
+        @keyframes softPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(255, 208, 0, 0.6);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(255, 208, 0, 0);
+            }
+        }
+
+        .badge {
+            background-color: var(--accent);
+            color: #1f1f1f;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 6px;
+            animation: softPulse 2.4s infinite;
+        }
+
+        /* Body & Info Rows */
+        .profile-body {
+            padding: 28px 30px 32px;
+        }
+
+        @keyframes rowReveal {
+            from {
+                opacity: 0;
+                transform: translateX(-12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .info-group {
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background-color: #fafafa;
+            border-left: 3px solid transparent;
+            transition: all 0.25s ease;
+            animation: rowReveal 0.55s ease both;
+        }
+
+        .info-group:nth-child(1) { animation-delay: 0.15s; }
+        .info-group:nth-child(2) { animation-delay: 0.25s; }
+        .info-group:nth-child(3) { animation-delay: 0.35s; }
+
+        .info-group:hover {
+            background-color: #fff9e6;
+            border-left-color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .info-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 1.08rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            word-break: break-word;
+        }
+
+        /* Logout Button with Shine Sweep */
+        .logout-btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            margin-top: 14px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            animation: rowReveal 0.55s ease 0.45s both;
+        }
+
+        .logout-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(255, 255, 255, 0.35),
+                transparent
+            );
+            transition: left 0.55s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(255, 16, 16, 0.3);
+        }
+
+        .logout-btn:hover::before {
+            left: 130%;
+        }
+
+        .logout-btn:active {
+            transform: translateY(0px) scale(0.99);
+        }
+
+        @media (max-width: 520px) {
+            .navbar {
+                padding: 14px 18px;
+            }
+            .navbar .nav-links a {
+                margin-left: 12px;
+                font-size: 0.9rem;
+            }
+            .profile-body {
+                padding: 22px 18px 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="brand">★ Unity For Children</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="portal.html">Member Portal</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="avatar" id="userAvatar">U</div>
+                <h2 id="displayName">Loading...</h2>
+                <span class="badge">Active Member</span>
+            </div>
+            <div class="profile-body">
+                <div class="info-group">
+                    <div class="info-label">Full Name</div>
+                    <div class="info-value" id="userName">-</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Email Address</div>
+                    <div class="info-value" id="userEmail">-</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Phone Number</div>
+                    <div class="info-value" id="userPhone">-</div>
+                </div>
+
+                <button class="logout-btn" onclick="logoutUser()">Log Out</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const rawMember = localStorage.getItem("ufc_member");
+
+            // Login වෙලා නැත්නම් කෙලින්ම portal.html වෙත යවනවා
+            if (!rawMember) {
+                window.location.href = "portal.html";
+                return;
+            }
+
+            try {
+                const loggedInUser = JSON.parse(rawMember);
+                if (!loggedInUser || (!loggedInUser.name && !loggedInUser.email)) {
+                    localStorage.removeItem("ufc_member");
+                    window.location.href = "portal.html";
+                    return;
+                }
+
+                document.getElementById("displayName").textContent = loggedInUser.name || "Member";
+                document.getElementById("userName").textContent = loggedInUser.name || "N/A";
+                document.getElementById("userEmail").textContent = loggedInUser.email || "N/A";
+                document.getElementById("userPhone").textContent = loggedInUser.phone || "Not Provided";
+
+                const initialSource = loggedInUser.name || loggedInUser.email || "U";
+                document.getElementById("userAvatar").textContent = initialSource.trim().charAt(0).toUpperCase();
+            } catch (e) {
+                localStorage.removeItem("ufc_member");
+                window.location.href = "portal.html";
+            }
+        };
+
+        function logoutUser() {
+            localStorage.removeItem("ufc_member");
+            window.location.href = "portal.html";
+        }
+    </script>
+
+</body>
+</html>
