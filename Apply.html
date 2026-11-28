@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unity For Children | Member Application</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="ufclogo.png">
+<style>
+  .apply-wrap{max-width:580px;margin:0 auto}
+  .apply-wrap form{padding:26px}
+  .req{color:var(--red)}
+  .hint{font-weight:400;color:var(--muted);font-size:.8rem}
+  textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid #e8dcc0;border-radius:10px;background:rgba(255,253,245,.7);min-height:104px;resize:vertical;transition:border-color .2s,box-shadow .2s}
+  textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(250,204,21,.45)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .apply-head{padding:22px 26px 0}
+  .apply-head h2{margin:0;font-size:1.35rem}
+  .apply-head h2::after{display:none}
+  .apply-head p{color:var(--muted);font-size:.92rem;margin-top:4px}
+  .success{display:none;text-align:center;padding:40px 26px}
+  .success.show{display:block;animation:pop .5s cubic-bezier(.2,.7,.2,1) both}
+  .success .tick{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:2.4rem;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 10px 24px rgba(34,197,94,.4);animation:ring 1.6s ease-out 2}
+  .success h2{margin-bottom:6px}
+  .success h2::after{display:none}
+  .success p{color:var(--muted);margin-bottom:18px}
+  .success .btn{display:inline-block;width:auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">Unity For Children</span></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">
+      <span class="menu-icon icon-menu">☰</span>
+      <span class="menu-icon icon-close">✕</span>
+    </button>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About &amp; Events</a></li>
+        <li><a href="portal.html">Member Portal</a></li>
+        <li><a href="apply.html">Apply Now</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+        <li><a href="past.html">Past Events</a></li>
+        <li><a href="profile.html">Profile</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero page-hero">
+    <div class="container">
+      <span class="eyebrow">Join Us</span>
+      <h1>Member <em>Application</em></h1>
+      <p>Become a part of <span class="society-name">Unity For Children</span>. Fill in the form below and we will get in touch with you.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="auth apply-wrap">
+        <div class="apply-head">
+          <h2>Apply to become a member</h2>
+          <p>Fields marked <span class="req">*</span> are required.</p>
+        </div>
+
+        <form id="applyForm" novalidate>
+          <label for="f-name">Name <span class="req">*</span></label>
+          <input type="text" id="f-name" name="entry.2005620554" autocomplete="name" placeholder="Your full name">
+
+          <label for="f-email">Email <span class="hint">(optional)</span></label>
+          <input type="email" id="f-email" name="entry.1045781291" autocomplete="email" placeholder="you@example.com">
+
+          <label for="f-address">Address <span class="req">*</span></label>
+          <input type="text" id="f-address" name="entry.1065046570" autocomplete="street-address" placeholder="Your home address">
+
+          <label for="f-phone">Phone number <span class="hint">(optional)</span></label>
+          <input type="tel" id="f-phone" name="entry.1166974658" autocomplete="tel" placeholder="07X XXX XXXX">
+
+          <label for="f-about">About you <span class="hint">(optional)</span></label>
+          <textarea id="f-about" name="entry.839337160" placeholder="Tell us a little about yourself..."></textarea>
+
+          <!-- bots වලට උගුලක් (මිනිසුන්ට පෙනෙන්නේ නැහැ) -->
+          <div class="hp" aria-hidden="true">
+            <label for="f-site">Leave this empty</label>
+            <input type="text" id="f-site" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <button class="btn btn-red" type="submit" id="applyBtn">Submit Application</button>
+          <div class="msg" id="applyMsg" role="status"></div>
+        </form>
+
+        <div class="success" id="applyDone">
+          <div class="tick">✓</div>
+          <h2>Application sent!</h2>
+          <p>Thank you for applying to <span class="society-name">Unity For Children</span>. We will contact you soon.</p>
+          <a class="btn btn-red" href="index.html">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container row">
+    <div><b class="society-name">Unity For Children</b><br>Rathmalana East, Kothalawala Pura<br>ufcrathmalana@gmail.com · +94 000 0000</div>
+    <div>© <span class="year"></span> <span class="society-name">Unity For Children</span>. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+(function () {
+  /* Google Form එකේ details (viewform ඉවත් කරලා formResponse දාලා) */
+  const FORM_ID = "1FAIpQLSebFq3U6ghwjRR3tezrGSNvcvOGaVaf-qnqxceE9xIGiMnJrw";
+  const FORM_ACTION = "https://docs.google.com/forms/d/e/" + FORM_ID + "/formResponse";
+
+  const form = document.getElementById("applyForm");
+  const btn = document.getElementById("applyBtn");
+  const msg = document.getElementById("applyMsg");
+  const done = document.getElementById("applyDone");
+
+  function say(text, ok) {
+    msg.className = "msg " + (ok ? "ok" : "err");
+    msg.textContent = text;
+  }
+
+  /* Log වෙලා ඉන්න member කෙනෙක් නම් නම, email, phone කලින්ම පුරවනවා */
+  try {
+    const raw = localStorage.getItem("ufc_member");
+    if (raw) {
+      const u = JSON.parse(raw);
+      if (u) {
+        if (u.name) document.getElementById("f-name").value = u.name;
+        if (u.email) document.getElementById("f-email").value = u.email;
+        if (u.phone) document.getElementById("f-phone").value = u.phone;
+      }
+    }
+  } catch (e) {}
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    // bot එකක් නම් නිශ්ශබ්දව නවත්තනවා
+    if (document.getElementById("f-site").value) return;
+
+    const name = document.getElementById("f-name").value.trim();
+    const email = document.getElementById("f-email").value.trim();
+    const address = document.getElementById("f-address").value.trim();
+    const phone = document.getElementById("f-phone").value.trim();
+
+    if (!name) return say("Please enter your name.", false);
+    if (!address) return say("Please enter your address.", false);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Please enter a valid email address.", false);
+    if (phone && !/^[+\d][\d\s-]{6,}$/.test(phone)) return say("Please enter a valid phone number.", false);
+
+    const params = new URLSearchParams(new FormData(form));
+    params.delete("website");
+
+    btn.disabled = true;
+    btn.textContent = "Sending...";
+    say("Submitting your application...", true);
+
+    try {
+      // Google ආපහු එවන ප්‍රතිචාරය කියවන්න බැහැ (no-cors), ඒ නිසා request එක ගියාම සාර්ථකයි කියලා සලකනවා
+      await fetch(FORM_ACTION, { method: "POST", mode: "no-cors", body: params });
+      form.reset();
+      form.style.display = "none";
+      document.querySelector(".apply-head").style.display = "none";
+      done.classList.add("show");
+    } catch (err) {
+      say("Network error. Please check your connection and try again.", false);
+      btn.disabled = false;
+      btn.textContent = "Submit Application";
+    }
+  });
+})();
+</script>
+</body>
+</html>
