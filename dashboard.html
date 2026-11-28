@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unity For Children | Member Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="ufclogo.png">
+<style>
+  .d-hero{padding-bottom:96px}
+  .d-top{padding:0}
+  .d-top .container{margin-top:-52px;position:relative;z-index:2}
+
+  /* live badge */
+  .live{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:99px;margin-left:8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .live i{width:9px;height:9px;border-radius:50%;background:#22c55e;animation:livePulse 1.6s ease-out infinite}
+  @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)}100%{box-shadow:0 0 0 10px rgba(34,197,94,0)}}
+
+  /* stat tiles */
+  .d-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .d-stat{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;
+    background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,249,230,.78));
+    backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);
+    border:1.5px solid rgba(250,204,21,.7);
+    box-shadow:0 12px 28px rgba(127,29,29,.14),inset 0 1px 0 rgba(255,255,255,.9);
+    transition:transform .25s ease,box-shadow .25s ease;animation:fadeUp .7s cubic-bezier(.2,.7,.2,1) backwards}
+  .d-stat:nth-child(2){animation-delay:.08s}
+  .d-stat:nth-child(3){animation-delay:.16s}
+  .d-stat:nth-child(4){animation-delay:.24s}
+  .d-stat:hover{transform:translateY(-5px);box-shadow:0 18px 34px rgba(127,29,29,.22)}
+  .d-ico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;background:linear-gradient(135deg,var(--yel),#fde047);box-shadow:0 6px 14px rgba(234,179,8,.4)}
+  .d-stat small{display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .d-stat b{display:block;font-size:1.55rem;line-height:1.15;color:var(--red);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .d-stat div{min-width:0}
+
+  /* main panel */
+  .d-panel{margin-top:26px;padding:24px;border-radius:20px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--red);box-shadow:0 16px 40px rgba(127,29,29,.1);animation:fadeUp .8s cubic-bezier(.2,.7,.2,1) .3s backwards}
+  .d-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .d-bar h2{margin:0}
+  .d-bar h2::after{display:none}
+  .d-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .d-search{position:relative}
+  .d-search span{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none}
+  .d-search input{min-width:240px;padding-left:38px!important;border-radius:99px!important}
+  .d-seg{display:inline-flex;background:var(--yel-l);border:1px solid var(--line);border-radius:99px;padding:3px}
+  .d-btn{font:inherit;font-weight:700;font-size:.85rem;border:0;background:none;color:var(--red-d);padding:7px 14px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+  .d-btn:hover{transform:translateY(-1px)}
+  .d-btn[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:0 4px 10px rgba(185,28,28,.35)}
+  .d-refresh{border:2px solid var(--red);color:var(--red);padding:6px 14px}
+  .d-refresh:hover{background:var(--red);color:#fff}
+  .d-refresh.spin b{display:inline-block;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .d-count{color:var(--muted);font-size:.9rem;margin-bottom:16px}
+
+  /* member cards */
+  .d-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}
+  .d-grid.list{grid-template-columns:1fr}
+  .d-card{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);
+    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;animation:pop .45s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:var(--i,0s)}
+  .d-card:hover{transform:translateY(-4px);border-color:var(--yel-d);box-shadow:0 12px 24px rgba(127,29,29,.14)}
+  .d-card.me{border-color:var(--yel-d);background:linear-gradient(135deg,#fffbe6,#fff);box-shadow:0 0 0 3px rgba(250,204,21,.35)}
+  .d-av{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.15rem;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.18);transition:transform .3s}
+  .d-card:hover .d-av{transform:scale(1.1) rotate(-6deg)}
+  .d-info{min-width:0;flex:1}
+  .d-name{display:block;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .d-meta{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);margin-top:2px}
+  .d-meta i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+  .d-num{flex:none;font-size:.75rem;font-weight:800;color:var(--red);background:var(--red-l);padding:3px 9px;border-radius:99px}
+  .d-you{position:absolute;top:-9px;right:12px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--red);color:#fff;padding:2px 10px;border-radius:99px;animation:softGlow 2.4s ease-in-out infinite}
+
+  /* skeleton */
+  .d-card.sk{pointer-events:none}
+  .sk i{display:block;background:linear-gradient(90deg,#f3ead0 25%,#fff7d6 50%,#f3ead0 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}
+  @keyframes skel{to{background-position:-200% 0}}
+  .sk .d-av{box-shadow:none;background:none}
+  .sk .a{width:50px;height:50px;border-radius:50%}
+  .sk .b{height:12px;border-radius:6px;width:70%;margin-bottom:8px}
+  .sk .c{height:9px;border-radius:6px;width:40%}
+
+  /* empty / error */
+  .d-state{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--muted)}
+  .d-state .big{font-size:2.6rem;display:block;margin-bottom:8px}
+  .d-state .btn{margin-top:14px}
+
+  @media(max-width:900px){.d-stats{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:720px){
+    .d-hero{padding-bottom:84px}
+    .d-top .container{margin-top:-44px}
+    .d-stats{gap:12px}
+    .d-stat{padding:14px;gap:10px}
+    .d-ico{width:40px;height:40px;font-size:1.15rem}
+    .d-stat b{font-size:1.25rem}
+    .d-panel{padding:16px;border-radius:16px}
+    .d-tools{width:100%}
+    .d-search{flex:1 1 100%}
+    .d-search input{min-width:0;width:100%}
+    .d-grid{grid-template-columns:1fr}
+    .live{margin:8px 0 0}
+  }
+  @media(max-width:380px){.d-stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">Unity For Children</span></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">
+      <span class="menu-icon icon-menu">☰</span>
+      <span class="menu-icon icon-close">✕</span>
+    </button>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About &amp; Events</a></li>
+        <li><a href="portal.html">Member Portal</a></li>
+        <li><a href="https://forms.gle/MLoTQ1yiLUc4VQkbA" target="_blank" rel="noopener">Register With G Form</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+        <li><a href="past.html">Past Events</a></li>
+        <li><a href="profile.html">Profile</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero d-hero">
+    <div class="container">
+      <span class="eyebrow">Community Overview</span>
+      <h1 id="greet">Member <em>Dashboard</em></h1>
+      <p>Active registered members of <span class="society-name">Unity For Children</span>.
+        <span class="live"><i></i> Live</span></p>
+    </div>
+  </section>
+
+  <section class="d-top">
+    <div class="container">
+      <div class="d-stats">
+        <div class="d-stat">
+          <span class="d-ico">👥</span>
+          <div><small>Registered Members</small><b id="totalMembersCount">...</b></div>
+        </div>
+        <div class="d-stat">
+          <span class="d-ico">🙋</span>
+          <div><small>Logged In As</small><b id="currentMemberName">Guest</b></div>
+        </div>
+        <div class="d-stat">
+          <span class="d-ico">🔎</span>
+          <div><small>Showing</small><b id="shownCount">...</b></div>
+        </div>
+        <div class="d-stat">
+          <span class="d-ico">⭐</span>
+          <div><small>Society Status</small><b>Active · 2026</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="container">
+      <div class="d-panel">
+        <div class="d-bar">
+          <h2>Members Directory</h2>
+          <div class="d-tools">
+            <label class="d-search" for="memberSearch" style="margin:0">
+              <span>🔍</span>
+              <input type="text" id="memberSearch" placeholder="Search member by name..." autocomplete="off">
+            </label>
+            <div class="d-seg" role="group" aria-label="Sort">
+              <button class="d-btn" data-sort="orig" aria-pressed="true">Joined</button>
+              <button class="d-btn" data-sort="az" aria-pressed="false">A–Z</button>
+              <button class="d-btn" data-sort="za" aria-pressed="false">Z–A</button>
+            </div>
+            <div class="d-seg" role="group" aria-label="View">
+              <button class="d-btn" data-view="grid" aria-pressed="true">▦ Grid</button>
+              <button class="d-btn" data-view="list" aria-pressed="false">☰ List</button>
+            </div>
+            <button class="d-btn d-refresh" id="refreshBtn" type="button"><b>↻</b> Refresh</button>
+          </div>
+        </div>
+        <p class="d-count" id="resultLine">Loading members...</p>
+        <div class="d-grid" id="membersGrid" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container row">
+    <div><b class="society-name">Unity For Children</b><br>Rathmalana East, Kothalawala Pura<br>ufcrathmalana@gmail.com · +94 000 0000</div>
+    <div>© <span class="year"></span> <span class="society-name">Unity For Children</span>. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const grid = $("membersGrid");
+  const PALETTE = [
+    ["#b91c1c", "#ef4444"], ["#ca8a04", "#facc15"], ["#9a3412", "#fb923c"],
+    ["#7f1d1d", "#dc2626"], ["#a16207", "#eab308"], ["#be123c", "#fb7185"]
+  ];
+
+  let members = [];
+  let sortMode = "orig";
+  let viewMode = "grid";
+  let myEmail = "";
+  let myName = "";
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  /* logged-in member */
+  try {
+    const raw = localStorage.getItem("ufc_member");
+    if (raw) {
+      const u = JSON.parse(raw);
+      if (u && u.name) {
+        myName = u.name;
+        myEmail = (u.email || "").toLowerCase();
+        $("currentMemberName").textContent = u.name;
+        $("greet").innerHTML = "Hi, <em>" + escapeHtml(u.name.split(" ")[0]) + "</em> 👋";
+      }
+    }
+  } catch (e) {}
+
+  function countUp(el, target) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = target; return; }
+    const t0 = performance.now(), dur = 1000;
+    (function tick(t) {
+      const p = Math.min((t - t0) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  function colorFor(name) {
+    let h = 0;
+    for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const p = PALETTE[h % PALETTE.length];
+    return "linear-gradient(135deg," + p[0] + "," + p[1] + ")";
+  }
+
+  function showSkeleton() {
+    grid.className = "d-grid";
+    grid.innerHTML = Array.from({ length: 6 }, () =>
+      '<div class="d-card sk"><span class="d-av"><i class="a"></i></span><div class="d-info"><i class="b"></i><i class="c"></i></div></div>'
+    ).join("");
+  }
+
+  function render() {
+    const q = $("memberSearch").value.trim().toLowerCase();
+    let list = members.filter((m) => m.name.toLowerCase().includes(q));
+
+    if (sortMode === "az") list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
+    if (sortMode === "za") list = list.slice().sort((a, b) => b.name.localeCompare(a.name));
+
+    grid.className = "d-grid" + (viewMode === "list" ? " list" : "");
+    $("shownCount").textContent = list.length;
+    $("resultLine").textContent = q
+      ? "Showing " + list.length + " of " + members.length + " members"
+      : members.length + " active members";
+
+    if (!list.length) {
+      grid.innerHTML = '<div class="d-state"><span class="big">🕵️</span>No members found.</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map((m, i) => {
+      const initial = escapeHtml((m.name.trim().charAt(0) || "M").toUpperCase());
+      const isYou = myEmail && m.email && m.email.toLowerCase() === myEmail;
+      const delay = Math.min(i * 0.03, 0.6).toFixed(2);
+      return '<div class="d-card' + (isYou ? " me" : "") + '" style="--i:' + delay + 's">' +
+        (isYou ? '<span class="d-you">You</span>' : "") +
+        '<span class="d-av" style="background:' + colorFor(m.name) + '">' + initial + "</span>" +
+        '<div class="d-info"><span class="d-name">' + escapeHtml(m.name) + "</span>" +
+        '<div class="d-meta"><i></i> Active Member</div></div>' +
+        '<span class="d-num">#' + m.n + "</span></div>";
+    }).join("");
+  }
+
+  async function loadMembers() {
+    const btn = $("refreshBtn");
+    btn.classList.add("spin");
+    btn.disabled = true;
+    showSkeleton();
+    $("resultLine").textContent = "Loading members...";
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "get_members" })
+      });
+      if (!res.ok) throw new Error("Request failed");
+      const data = await res.json();
+      if (data.status !== "success" || !Array.isArray(data.members)) throw new Error("Bad response");
+
+      members = data.members.map((m, i) => ({
+        name: String(m.name || "Member"),
+        email: String(m.email || ""),
+        n: i + 1
+      }));
+      countUp($("totalMembersCount"), members.length);
+      render();
+    } catch (err) {
+      $("totalMembersCount").textContent = "–";
+      $("shownCount").textContent = "–";
+      $("resultLine").textContent = "";
+      grid.className = "d-grid";
+      grid.innerHTML = '<div class="d-state"><span class="big">⚠️</span>Unable to load the member list.<br>' +
+        '<button class="btn btn-red" type="button" id="retryBtn">Try again</button></div>';
+      $("retryBtn").addEventListener("click", loadMembers);
+    } finally {
+      btn.classList.remove("spin");
+      btn.disabled = false;
+    }
+  }
+
+  /* controls */
+  $("memberSearch").addEventListener("input", render);
+  $("refreshBtn").addEventListener("click", loadMembers);
+
+  document.querySelectorAll("[data-sort]").forEach((b) => b.addEventListener("click", () => {
+    sortMode = b.dataset.sort;
+    document.querySelectorAll("[data-sort]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+    viewMode = b.dataset.view;
+    document.querySelectorAll("[data-view]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+
+  loadMembers();
+})();
+</script>
+</body>
+</html>
