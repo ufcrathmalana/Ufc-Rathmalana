@@ -233,3 +233,43 @@ input:focus{box-shadow:0 0 0 4px rgba(250,204,21,.45)}
     transform: translateX(-100%);
   }
 }
+
+.menu-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+}
+
+.menu-btn:active {
+  transform: scale(0.9);
+}
+
+.menu-btn .menu-icon {
+  display: inline-block;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+}
+
+.menu-btn .icon-close {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg) scale(0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menu-btn .icon-menu {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+/* Menu open වුණාම */
+.menu-btn[aria-expanded="true"] .icon-menu {
+  transform: rotate(90deg) scale(0.5);
+  opacity: 0;
+}
+
+.menu-btn[aria-expanded="true"] .icon-close {
+  transform: translate(-50%, -50%) rotate(0deg) scale(1.08);
+  opacity: 1;
+}
