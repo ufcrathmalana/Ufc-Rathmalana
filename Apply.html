@@ -11,7 +11,7 @@
   .apply-wrap form{padding:26px}
   .req{color:var(--red)}
   .hint{font-weight:400;color:var(--muted);font-size:.8rem}
-  textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid #e8dcc0;border-radius:10px;background:rgba(255,253,245,.7);min-height:104px;resize:vertical;transition:border-color .2s,box-shadow .2s}
+  textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid #e8dcc0;border-radius:10px;background:rgba(255,253,245,.85);min-height:104px;resize:vertical;transition:border-color .2s,box-shadow .2s}
   textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(250,204,21,.45)}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .apply-head{padding:22px 26px 0}
@@ -24,6 +24,7 @@
   .success h2{margin-bottom:6px}
   .success h2::after{display:none}
   .success p{color:var(--muted);margin-bottom:18px}
+  .success .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .success .btn{display:inline-block;width:auto}
 </style>
 </head>
@@ -40,7 +41,7 @@
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About &amp; Events</a></li>
         <li><a href="portal.html">Member Portal</a></li>
-        <li><a href="apply.html">Apply Now</a></li>
+        <li><a class="active" href="apply.html">Apply Now</a></li>
         <li><a href="contact.html">Contact Us</a></li>
         <li><a href="past.html">Past Events</a></li>
         <li><a href="profile.html">Profile</a></li>
@@ -60,7 +61,7 @@
 
   <section>
     <div class="container">
-      <div class="auth apply-wrap">
+      <div class="auth apply-wrap liquid-glass">
         <div class="apply-head">
           <h2>Apply to become a member</h2>
           <p>Fields marked <span class="req">*</span> are required.</p>
@@ -96,7 +97,10 @@
           <div class="tick">✓</div>
           <h2>Application sent!</h2>
           <p>Thank you for applying to <span class="society-name">Unity For Children</span>. We will contact you soon.</p>
-          <a class="btn btn-red" href="index.html">Back to Home</a>
+          <div class="actions">
+            <a class="btn btn-red" href="index.html">Back to Home</a>
+            <button type="button" class="btn btn-yel" id="againBtn">Send Another</button>
+          </div>
         </div>
       </div>
     </div>
@@ -113,21 +117,21 @@
 <script src="script.js"></script>
 <script>
 (function () {
-  /* Google Form එකේ details (viewform ඉවත් කරලා formResponse දාලා) */
   const FORM_ID = "1FAIpQLSebFq3U6ghwjRR3tezrGSNvcvOGaVaf-qnqxceE9xIGiMnJrw";
   const FORM_ACTION = "https://docs.google.com/forms/d/e/" + FORM_ID + "/formResponse";
 
   const form = document.getElementById("applyForm");
+  const head = document.querySelector(".apply-head");
   const btn = document.getElementById("applyBtn");
   const msg = document.getElementById("applyMsg");
   const done = document.getElementById("applyDone");
+  const againBtn = document.getElementById("againBtn");
 
   function say(text, ok) {
     msg.className = "msg " + (ok ? "ok" : "err");
     msg.textContent = text;
   }
 
-  /* Log වෙලා ඉන්න member කෙනෙක් නම් නම, email, phone කලින්ම පුරවනවා */
   try {
     const raw = localStorage.getItem("ufc_member");
     if (raw) {
@@ -143,7 +147,6 @@
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
 
-    // bot එකක් නම් නිශ්ශබ්දව නවත්තනවා
     if (document.getElementById("f-site").value) return;
 
     const name = document.getElementById("f-name").value.trim();
@@ -164,18 +167,28 @@
     say("Submitting your application...", true);
 
     try {
-      // Google ආපහු එවන ප්‍රතිචාරය කියවන්න බැහැ (no-cors), ඒ නිසා request එක ගියාම සාර්ථකයි කියලා සලකනවා
       await fetch(FORM_ACTION, { method: "POST", mode: "no-cors", body: params });
       form.reset();
+      msg.textContent = "";
+      msg.className = "msg";
       form.style.display = "none";
-      document.querySelector(".apply-head").style.display = "none";
+      if (head) head.style.display = "none";
       done.classList.add("show");
     } catch (err) {
       say("Network error. Please check your connection and try again.", false);
+    } finally {
       btn.disabled = false;
       btn.textContent = "Submit Application";
     }
   });
+
+  if (againBtn) {
+    againBtn.addEventListener("click", function () {
+      done.classList.remove("show");
+      form.style.display = "";
+      if (head) head.style.display = "";
+    });
+  }
 })();
 </script>
 </body>
