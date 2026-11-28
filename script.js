@@ -281,3 +281,24 @@ if (data.action === "get_members") {
     .createTextOutput(JSON.stringify({ status: "success", members: members }))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
+// Auto-inject Liquid Glass Dashboard Button on all pages (except dashboard.html itself)
+(function injectDashboardFab() {
+  if (window.location.pathname.toLowerCase().includes("dashboard.html")) return;
+
+  function addFab() {
+    if (document.querySelector(".dashboard-fab")) return;
+    const fab = document.createElement("a");
+    fab.href = "dashboard.html";
+    fab.className = "dashboard-fab";
+    fab.setAttribute("aria-label", "Open Member Dashboard");
+    fab.innerHTML = `<span class="fab-icon">📊</span><span>Dashboard</span>`;
+    document.body.appendChild(fab);
+  }
+
+  if (document.body) {
+    addFab();
+  } else {
+    document.addEventListener("DOMContentLoaded", addFab);
+  }
+})();
