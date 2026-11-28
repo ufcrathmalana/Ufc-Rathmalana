@@ -384,130 +384,191 @@ if (loginForm) {
 })();
 
 /* =====================================================
-   FLUID GLASS SCENE (cursor / touch interactions)
-   - Cursor එක පස්සෙන් ගලන liquid trail එකක් (goo effect)
-   - Cursor එකේ glass lens බබලක් (වේගයට අනුව දිග ඇදෙනවා)
-   - Background blobs cursor එකට අනුව parallax වෙනවා
-   - Cards මත cursor එක යද්දී ආලෝකයක් පස්සෙන් එනවා
+   FLUID GLASS SCENE (desktop cursor + phone touch)
+   - ඇඟිල්ල / cursor එක පස්සෙන් ගලන liquid trail (goo effect)
+   - ඇඟිල්ලට උඩින් පාවෙන glass lens බබලක් (වේගයට අනුව දිග ඇදෙනවා)
+   - Background blobs ඇඟිල්ලට, scroll එකට, phone එක ඇල කිරීමට අනුව ගලනවා
+   - Cards මත ආලෝකයක් පස්සෙන් එනවා
    - Click / tap කළාම liquid ripple එකක්
    ===================================================== */
 (function fluidScene() {
   if (reduceMotion) return;
 
   const root = document.documentElement;
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const coarse = window.matchMedia("(pointer: coarse)").matches; // phone / tablet
   const SPOT = ".card,.stat,.notice,.auth,.d-stat,.d-card,.d-panel,.a-panel";
   const FIELD = "input,textarea,select";
   const INTERACTIVE = "a,button,label,.chip,.tab," + FIELD;
+  const LENS_OFFSET = -66; // ඇඟිල්ලෙන් lens එක පෙනෙන්න උඩට
 
-  let tx = window.innerWidth / 2, ty = window.innerHeight / 3; // target (pointer)
-  let started = false, raf = 0;
+  let tx = window.innerWidth / 2, ty = window.innerHeight / 3; // target
+  let lx = tx, ly = ty;                                       // lens position
+  let raf = 0, touching = false, hideTimer = 0;
 
-  // ----- Lens + trail (desktop පමණයි) -----
-  let lens = null, dots = [];
-  let lx = tx, ly = ty;
-
-  if (finePointer) {
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
-      '<filter id="ufc-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>' +
-      '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/>' +
-      '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>'
-    );
-
-    const trail = document.createElement("div");
-    trail.className = "fluid-trail";
-    trail.setAttribute("aria-hidden", "true");
-
-    const N = 7;
-    const ks = [0.36, 0.3, 0.26, 0.22, 0.19, 0.16, 0.13];
-    const from = [239, 68, 68], to = [250, 204, 21];
-    for (let i = 0; i < N; i++) {
-      const t = i / (N - 1);
-      const size = 38 - t * 26;
-      const c = from.map((v, j) => Math.round(v + (to[j] - v) * t));
-      const d = document.createElement("i");
-      d.style.width = d.style.height = size + "px";
-      d.style.background = "rgb(" + c.join(",") + ")";
-      trail.appendChild(d);
-      dots.push({ el: d, x: tx, y: ty, k: ks[i] });
-    }
-    document.body.appendChild(trail);
-
-    lens = document.createElement("div");
-    lens.className = "fluid-lens";
-    lens.setAttribute("aria-hidden", "true");
-    document.body.appendChild(lens);
+  /* ----- CSS variables (rAF එකකින් batch කරනවා) ----- */
+  let vx = 0, vy = 0, vs = 0, varRaf = 0;
+  function pushVars() {
+    varRaf = 0;
+    root.style.setProperty("--px", vx.toFixed(3));
+    root.style.setProperty("--py", vy.toFixed(3));
+    root.style.setProperty("--scr", vs.toFixed(3));
   }
+  function queueVars() { if (!varRaf) varRaf = requestAnimationFrame(pushVars); }
 
+  /* ----- trail + lens elements ----- */
+  const N = coarse ? 5 : 7;
+  const ks = [0.36, 0.3, 0.26, 0.22, 0.19, 0.16, 0.13].slice(0, N);
+  const head = coarse ? 30 : 38, tail = coarse ? 10 : 12;
+  const from = [239, 68, 68], to = [250, 204, 21];
+
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+    '<filter id="ufc-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="' + (coarse ? 6 : 9) + '" result="b"/>' +
+    '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/>' +
+    '<feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>'
+  );
+
+  const trail = document.createElement("div");
+  trail.className = "fluid-trail";
+  trail.setAttribute("aria-hidden", "true");
+  const dots = [];
+  for (let i = 0; i < N; i++) {
+    const t = N > 1 ? i / (N - 1) : 0;
+    const size = head - t * (head - tail);
+    const c = from.map((v, j) => Math.round(v + (to[j] - v) * t));
+    const d = document.createElement("i");
+    d.style.width = d.style.height = size + "px";
+    d.style.background = "rgb(" + c.join(",") + ")";
+    trail.appendChild(d);
+    dots.push({ el: d, x: tx, y: ty, k: ks[i] });
+  }
+  document.body.appendChild(trail);
+
+  const lens = document.createElement("div");
+  lens.className = "fluid-lens";
+  lens.setAttribute("aria-hidden", "true");
+  document.body.appendChild(lens);
+
+  /* ----- animation loop (ඕන වෙලාවට පමණක් ධාවනය වෙනවා) ----- */
   function tick() {
     let moving = false;
 
-    if (lens) {
-      const nx = lx + (tx - lx) * 0.2;
-      const ny = ly + (ty - ly) * 0.2;
-      const vx = nx - lx, vy = ny - ly;
-      lx = nx; ly = ny;
-      const sp = Math.hypot(vx, vy);
-      const s = Math.min(sp / 38, 0.5);
-      const a = (Math.atan2(vy, vx) * 180) / Math.PI;
-      lens.style.transform =
-        "translate3d(" + lx + "px," + ly + "px,0) translate(-50%,-50%) rotate(" + a + "deg) scale(" + (1 + s) + "," + (1 - s * 0.45) + ")";
-      if (Math.hypot(tx - lx, ty - ly) > 0.5) moving = true;
+    const ltx = tx, lty = ty + (touching ? LENS_OFFSET : 0);
+    const nx = lx + (ltx - lx) * 0.2;
+    const ny = ly + (lty - ly) * 0.2;
+    const dx = nx - lx, dy = ny - ly;
+    lx = nx; ly = ny;
+    const sp = Math.hypot(dx, dy);
+    const s = Math.min(sp / 38, 0.5);
+    const a = (Math.atan2(dy, dx) * 180) / Math.PI;
+    lens.style.transform =
+      "translate3d(" + lx + "px," + ly + "px,0) translate(-50%,-50%) rotate(" + a + "deg) scale(" + (1 + s) + "," + (1 - s * 0.45) + ")";
+    if (Math.hypot(ltx - lx, lty - ly) > 0.5) moving = true;
 
-      let px = tx, py = ty;
-      dots.forEach((d) => {
-        d.x += (px - d.x) * d.k;
-        d.y += (py - d.y) * d.k;
-        d.el.style.transform = "translate3d(" + d.x + "px," + d.y + "px,0) translate(-50%,-50%)";
-        if (Math.hypot(px - d.x, py - d.y) > 0.5) moving = true;
-        px = d.x; py = d.y;
-      });
+    let px = tx, py = ty;
+    for (let i = 0; i < dots.length; i++) {
+      const d = dots[i];
+      d.x += (px - d.x) * d.k;
+      d.y += (py - d.y) * d.k;
+      d.el.style.transform = "translate3d(" + d.x + "px," + d.y + "px,0) translate(-50%,-50%)";
+      if (Math.hypot(px - d.x, py - d.y) > 0.5) moving = true;
+      px = d.x; py = d.y;
     }
 
     raf = moving ? requestAnimationFrame(tick) : 0;
   }
   function wake() { if (!raf) raf = requestAnimationFrame(tick); }
 
-  // ----- pointer move: parallax + spotlight + lens state -----
-  window.addEventListener("pointermove", (e) => {
-    tx = e.clientX; ty = e.clientY;
-
-    root.style.setProperty("--px", (tx / window.innerWidth - 0.5).toFixed(3));
-    root.style.setProperty("--py", (ty / window.innerHeight - 0.5).toFixed(3));
-
-    const t = e.target;
-    if (t && t.closest) {
-      const spot = t.closest(SPOT);
-      if (spot) {
-        const r = spot.getBoundingClientRect();
-        spot.style.setProperty("--sx", e.clientX - r.left + "px");
-        spot.style.setProperty("--sy", e.clientY - r.top + "px");
-      }
-      if (lens) {
-        const isField = Boolean(t.closest(FIELD));
-        lens.classList.toggle("show", !isField);
-        lens.classList.toggle("big", !isField && Boolean(t.closest(INTERACTIVE)));
-      }
-    }
-
-    if (lens) {
-      if (!started) {
-        started = true;
-        lx = tx; ly = ty;
-        dots.forEach((d) => { d.x = tx; d.y = ty; });
-      }
-      wake();
-    }
-  }, { passive: true });
-
-  if (lens) {
-    root.addEventListener("mouseleave", () => lens.classList.remove("show"));
-    root.addEventListener("mouseenter", () => { if (started) lens.classList.add("show"); });
+  function snap() {
+    lx = tx; ly = ty + (touching ? LENS_OFFSET : 0);
+    dots.forEach((d) => { d.x = tx; d.y = ty; });
+  }
+  function reveal() { clearTimeout(hideTimer); trail.classList.add("on"); }
+  function conceal(delay) {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      trail.classList.remove("on");
+      lens.classList.remove("show", "big");
+    }, delay);
   }
 
-  // ----- click / tap ripple (phone එකේත් වැඩ කරනවා) -----
+  /* ----- shared move logic (mouse + touch) ----- */
+  function move(x, y, target) {
+    tx = x; ty = y;
+    vx = x / window.innerWidth - 0.5;
+    vy = y / window.innerHeight - 0.5;
+    queueVars();
+
+    if (target && target.closest) {
+      const spot = target.closest(SPOT);
+      if (spot) {
+        const r = spot.getBoundingClientRect();
+        spot.style.setProperty("--sx", x - r.left + "px");
+        spot.style.setProperty("--sy", y - r.top + "px");
+      }
+      const isField = Boolean(target.closest(FIELD));
+      lens.classList.toggle("show", !isField);
+      lens.classList.toggle("big", !isField && Boolean(target.closest(INTERACTIVE)));
+    }
+
+    if (!trail.classList.contains("on")) snap();
+    reveal();
+    wake();
+  }
+
+  /* ----- mouse / pen ----- */
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return; // touch events වලින් handle කරනවා
+    move(e.clientX, e.clientY, e.target);
+  }, { passive: true });
+  root.addEventListener("mouseleave", () => conceal(0));
+
+  /* ----- touch (scroll කරද්දීත් ඇඟිල්ල පස්සෙන් යනවා) ----- */
+  document.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    if (!t || (e.target.closest && e.target.closest(FIELD))) return;
+    touching = true;
+    move(t.clientX, t.clientY, e.target);
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (e) => {
+    const t = e.touches[0];
+    if (!t || !touching) return;
+    move(t.clientX, t.clientY, document.elementFromPoint(t.clientX, t.clientY));
+  }, { passive: true });
+
+  function endTouch() {
+    if (!touching) return;
+    touching = false;
+    conceal(650);
+    wake();
+  }
+  document.addEventListener("touchend", endTouch, { passive: true });
+  document.addEventListener("touchcancel", endTouch, { passive: true });
+
+  /* ----- scroll: blobs scroll එකට අනුව ගලනවා ----- */
+  window.addEventListener("scroll", () => {
+    vs = Math.sin(window.scrollY / 380);
+    queueVars();
+  }, { passive: true });
+
+  /* ----- phone එක ඇල කළාම blobs ගලනවා (Android; iPhone එකට අවසර ඕන නිසා නැහැ) ----- */
+  if (coarse && "DeviceOrientationEvent" in window && typeof DeviceOrientationEvent.requestPermission !== "function") {
+    let last = 0;
+    const clamp = (n) => Math.max(-1, Math.min(1, n));
+    window.addEventListener("deviceorientation", (e) => {
+      if (touching || e.gamma == null || e.beta == null) return;
+      const now = performance.now();
+      if (now - last < 90) return;
+      last = now;
+      vx = clamp(e.gamma / 35) * 0.5;
+      vy = clamp((e.beta - 50) / 35) * 0.5;
+      queueVars();
+    }, { passive: true });
+  }
+
+  /* ----- click / tap ripple ----- */
   document.addEventListener("pointerdown", (e) => {
     if (e.target.closest && e.target.closest(FIELD)) return;
     const r = document.createElement("span");
