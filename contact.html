@@ -6,13 +6,15 @@
   <title>Unity For Children | Contact Us</title>
   <link rel="icon" type="image/png" href="ufclogo.png">
   <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
   <style>
     .contact-hero {
-      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      background: linear-gradient(135deg, var(--c23,#b80c0c), var(--c20,#FF1010));
       color: #ffffff;
       text-align: center;
       padding: 60px 20px;
-      border-bottom: 4px solid #60a5fa;
+      border-bottom: 4px solid var(--c3,#FFD000);
     }
     .contact-hero h1 {
       font-size: 2.4rem;
@@ -35,13 +37,13 @@
       border-radius: 14px;
       padding: 28px 22px;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(0,0,0, 0.08);
-      border-top: 5px solid #3b82f6;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      border-top: 5px solid var(--c20,#FF1010);
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
     .contact-card:hover {
       transform: translateY(-6px);
-      box-shadow: 0 12px 30px rgba(0,0,0, 0.14);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
     }
     .contact-icon {
       font-size: 2.2rem;
@@ -53,13 +55,13 @@
       color: #111111;
     }
     .contact-card p {
-      color: #9aa6bf;
+      color: #555555;
       margin-bottom: 16px;
       font-size: 0.95rem;
     }
     .contact-btn {
       display: inline-block;
-      background-color: #60a5fa;
+      background-color: var(--c3,#FFD000);
       color: #111111;
       font-weight: 700;
       padding: 10px 20px;
@@ -68,7 +70,7 @@
       transition: background 0.2s ease;
     }
     .contact-btn:hover {
-      background-color: #3b82f6;
+      background-color: var(--c24,#e6bc00);
     }
     .form-banner {
       background: #181818;
@@ -77,10 +79,10 @@
       padding: 35px 25px;
       text-align: center;
       margin-bottom: 50px;
-      border: 2px solid #60a5fa;
+      border: 2px solid var(--c3,#FFD000);
     }
     .form-banner h2 {
-      color: #60a5fa;
+      color: var(--c3,#FFD000);
       margin-bottom: 10px;
     }
     .form-banner p {
@@ -144,7 +146,7 @@
 
 .contact-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(96,165,250, 0.35);
+  box-shadow: 0 6px 14px rgba(var(--r3-rgb,255,208,0), 0.35);
 }
 
 .form-banner {
@@ -183,7 +185,7 @@
 
   <section class="contact-hero">
     <div class="container">
-      <span style="background:#60a5fa; color:#0b1437; padding:4px 12px; border-radius:20px; font-weight:700; font-size:0.8rem;">GET IN TOUCH</span>
+      <span style="background:var(--c3,#FFD000); color:#111; padding:4px 12px; border-radius:20px; font-weight:700; font-size:0.8rem;">GET IN TOUCH</span>
       <h1>Register Or Contact With <em>UFC</em></h1>
       <p>Have questions about our events, community projects, or membership? Reach out to our Board of Officials anytime.</p>
     </div>
