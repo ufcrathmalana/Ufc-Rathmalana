@@ -521,7 +521,7 @@ if (loginForm) {
   function desktopScene() {
     const INTERACTIVE = "a,button,label,.chip,.tab," + FIELD;
     const SIZE = 112;     // lens එකේ ප්‍රමාණය (px)
-    const MAGNIFY = 44;   // displacement scale (zoom ප්‍රමාණය)
+    const MAGNIFY = 28;   // displacement scale (zoom ප්‍රමාණය)
     const canZoom = /Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent);
 
     // zoom (displacement) map එක canvas එකෙන් හදනවා
