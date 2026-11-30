@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unity For Children | Member Profile</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 <link rel="icon" type="image/png" href="ufclogo.png">
 <style>
   .profile-wrap {
@@ -15,13 +17,13 @@
   .profile-card {
     background: #fff;
     border-radius: 16px;
-    box-shadow: 0 12px 30px rgba(0,0,0, 0.08);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
     overflow: hidden;
-    border-top: 5px solid #3b82f6;
+    border-top: 5px solid var(--c20,#FF1010);
   }
 
   .profile-head {
-    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    background: linear-gradient(135deg, var(--c20,#FF1010), var(--c21,#b71c1c));
     color: #fff;
     padding: 32px 24px 26px;
     text-align: center;
@@ -36,15 +38,15 @@
     width: 82px;
     height: 82px;
     border-radius: 50%;
-    background: #60a5fa;
-    color: #0b1437;
+    background: var(--c3,#FFD000);
+    color: var(--c9,#7f0000);
     font-size: 2rem;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 14px;
-    box-shadow: 0 6px 18px rgba(0,0,0, 0.2);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
     animation: avatarFloat 3.4s ease-in-out infinite;
     transition: transform 0.25s ease;
   }
@@ -61,7 +63,7 @@
 
   .profile-badge {
     display: inline-block;
-    background: #60a5fa;
+    background: var(--c3,#FFD000);
     color: #1a1a1a;
     font-size: 0.82rem;
     font-weight: 700;
@@ -76,15 +78,15 @@
   .profile-row {
     padding: 12px 14px;
     border-radius: 10px;
-    background: rgba(255,255,255,.05);
+    background: var(--c28,#fafafa);
     border-left: 3px solid transparent;
     margin-bottom: 14px;
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   }
 
   .profile-row:hover {
-    background: #1b2750;
-    border-left-color: #60a5fa;
+    background: var(--c27,#fff9e6);
+    border-left-color: var(--c3,#FFD000);
     transform: translateX(4px);
   }
 
@@ -94,7 +96,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: #9aa6bf;
+    color: #666;
     margin-bottom: 4px;
   }
 
