@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UFC | About &amp; Events</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 <link rel="icon" type="image/png" href="ufclogo.png">
 </head>
   <style>.patron-wrap {
@@ -13,25 +15,25 @@
 }
 
 .patron-card {
-  background: linear-gradient(135deg, #FF1010, #9c0d0d);
+  background: linear-gradient(135deg, var(--c20,#FF1010), var(--c22,#9c0d0d));
   color: #ffffff;
-  border: 2px solid #FFD000;
+  border: 2px solid var(--c3,#FFD000);
   border-radius: 16px;
   padding: 26px 22px;
   text-align: center;
   position: relative;
-  box-shadow: 0 12px 28px rgba(255, 16, 16, 0.22);
+  box-shadow: 0 12px 28px rgba(var(--r6-rgb,255,16,16), 0.22);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .patron-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 34px rgba(255, 16, 16, 0.32);
+  box-shadow: 0 16px 34px rgba(var(--r6-rgb,255,16,16), 0.32);
 }
 
 .patron-tag {
   display: inline-block;
-  background: #FFD000;
+  background: var(--c3,#FFD000);
   color: #1a1a1a;
   font-size: 0.78rem;
   font-weight: 800;
@@ -46,8 +48,8 @@
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  background: #FFD000;
-  color: #8b0000;
+  background: var(--c3,#FFD000);
+  color: var(--c9,#8b0000);
   border: 3px solid #ffffff;
   font-size: 1.65rem;
   font-weight: 800;
@@ -68,7 +70,7 @@
   margin: 0 0 8px;
   font-size: 0.95rem;
   font-weight: 700;
-  color: #FFD000;
+  color: var(--c3,#FFD000);
 }
 
 .patron-desc {
