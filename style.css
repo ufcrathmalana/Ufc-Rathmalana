@@ -883,7 +883,7 @@ body .pe-badge{background:rgba(96,165,250,.22)}
 
 /* ---- water lens + click ripple: smaller & softer for the dark theme ---- */
 .fluid-lens{
-  width:72px;height:72px;
+  width:50px;height:50px;
   background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.32),rgba(255,255,255,.04) 38%,transparent 62%);
   border:1.5px solid rgba(255,255,255,.5);
   box-shadow:0 6px 18px rgba(2,6,23,.4),0 0 0 1px rgba(2,6,23,.25),inset 0 1px 3px rgba(255,255,255,.55),inset 0 -6px 12px rgba(96,165,250,.12);
