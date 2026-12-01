@@ -1,104 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Unity For Children | Past Events</title>
-<link rel="icon" type="image/png" href="ufclogo.png" />
-<link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Unity For Children | Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
+<link rel="icon" type="image/png" href="ufclogo.png">
 <style>
-  .pe-section {
-    margin-bottom: 48px;
-  }
+  .dashboard-fab{display:none!important}
+  .hidden{display:none!important}
+  .a-login{max-width:420px;margin:0 auto}
+  .a-login form{padding:26px}
+  .a-lock{font-size:2.4rem;text-align:center;padding-top:24px}
 
-  .pe-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 22px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid rgba(var(--r6-rgb,255,16,16), 0.16);
-  }
+  .a-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .a-top h2{margin:0}
+  .a-top h2::after{display:none}
+  .a-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .a-btn{font:inherit;font-weight:700;font-size:.88rem;border:2px solid var(--red);background:#fff;color:var(--red);padding:7px 14px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+  .a-btn:hover{background:var(--red);color:#fff;transform:translateY(-2px)}
+  .a-btn.solid{background:var(--red);color:#fff}
+  .a-btn.solid:hover{background:var(--red-d)}
+  .a-btn:disabled{opacity:.6;cursor:wait}
 
-  .pe-title-row h2 {
-    margin: 0;
-    color: var(--primary-dark, var(--c21,#b71c1c));
-    font-size: 1.55rem;
-  }
+  .a-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+  .a-stats .stat{text-align:left;min-width:0}
+  .a-stats .stat b{font-size:1.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-  .pe-badge {
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    background: rgba(var(--r3-rgb,255,208,0), 0.25);
-    border: 1px solid var(--c24,#e0b200);
-    color: #1f1f1f;
-  }
+  .a-panel{background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.8);border-top:5px solid var(--red);border-radius:18px;padding:20px;margin-bottom:22px;box-shadow:0 12px 32px rgba(var(--r2-rgb,127,29,29),.1)}
+  .a-panel h3{margin-bottom:12px}
 
-  .pe-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 22px;
-  }
+  /* bar chart */
+  .a-chart{display:flex;align-items:flex-end;gap:12px;height:170px;padding-top:10px}
+  .a-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .a-bar{width:100%;max-width:56px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--yel),var(--red));height:0;transition:height .9s cubic-bezier(.2,.7,.2,1);box-shadow:0 6px 14px rgba(var(--r4-rgb,185,28,28),.25)}
+  .a-val{font-weight:800;color:var(--red);font-size:.85rem;margin-bottom:4px}
+  .a-lab{font-size:.75rem;color:var(--muted);margin-top:6px}
 
-  .pe-card {
-    background: #fff;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-top: 4px solid var(--c20,#FF1010);
-    border-radius: 14px;
-    overflow: hidden;
-    margin: 0;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.07);
-    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  }
+  /* table */
+  .a-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .a-search{min-width:240px;flex:1 1 240px;max-width:360px}
+  .a-wrap{overflow-x:auto;border-radius:12px}
+  .a-table{width:100%;min-width:680px;border-collapse:collapse;text-align:left}
+  .a-table th{background:linear-gradient(90deg,var(--c2,#ef4444),var(--red-d));color:#fff;padding:11px 12px;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+  .a-table td{padding:11px 12px;border-bottom:1px solid rgba(0,0,0,.07);font-size:.93rem;vertical-align:middle}
+  .a-table tr:hover td{background:rgba(var(--r1-rgb,250,204,21),.16)}
+  .a-table a{color:var(--red);text-decoration:none;font-weight:600}
+  .a-table a:hover{text-decoration:underline}
+  .a-del{font:inherit;font-size:.8rem;font-weight:700;border:1px solid #fca5a5;background:#fff1f1;color:var(--red);border-radius:8px;padding:4px 10px;cursor:pointer}
+  .a-del:hover{background:var(--red);color:#fff}
+  .a-empty{text-align:center;padding:30px;color:var(--muted)}
+  .a-note{font-size:.82rem;color:var(--muted);margin-top:10px}
 
-  .pe-card:hover {
-    transform: translateY(-5px);
-    border-top-color: var(--c3,#FFD000);
-    box-shadow: 0 14px 28px rgba(var(--r6-rgb,255,16,16), 0.14);
-  }
+  @media(max-width:900px){.a-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:720px){.a-panel{padding:14px;border-radius:14px}.a-chart{gap:8px}}
 
-  .pe-card img {
-    display: block;
-    width: 100%;
-    height: 290px;
-    object-fit: cover;
-  }
-
-  .pe-caption {
-    padding: 14px 16px;
-    color: #222;
-    font-size: 0.96rem;
-    font-weight: 600;
-    background: #fff;
-  }
-
-  @media (max-width: 768px) {
-    .pe-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .pe-card img {
-      height: 230px;
-    }
-  }
-
-  .pe-loading { text-align: center; color: var(--muted); padding: 6px 0 22px; }
-  .pe-card img[data-fid] { cursor: zoom-in; background: rgba(0, 0, 0, 0.06); }
-  .pe-lb { position: fixed; inset: 0; z-index: 3000; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
-  .pe-lb img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); }
-  .pe-lb button { position: absolute; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 20px; cursor: pointer; }
+  /* --- photo gallery manager --- */
+  .ph-label{display:block;font-weight:600;margin:12px 0 6px}
+  .ph-pick{display:inline-block;margin:6px 0 4px}
+  .ph-preview{display:grid;gap:10px;margin:10px 0}
+  .ph-item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--yel-l);border:1px solid var(--line)}
+  .ph-item img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+  .ph-item input{flex:1;min-width:0;padding:8px 10px}
+  .ph-group h4{margin:18px 0 8px}
+  .ph-group h4 small{font-weight:500;color:var(--muted)}
+  .ph-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .ph-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--yel-l)}
+  .ph-card img{display:block;width:100%;height:110px;object-fit:cover}
+  .ph-card > div{padding:8px;font-size:.8rem;word-break:break-word}
+  .ph-card .a-del{margin-top:6px;width:100%}
 </style>
 </head>
 <body>
 <header>
   <div class="container nav">
-    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">[Society Name]</span></a>
+    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">Unity For Children</span></a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false">
       <span class="menu-icon icon-menu">☰</span>
       <span class="menu-icon icon-close">✕</span>
@@ -106,173 +85,475 @@
     <nav aria-label="Main">
       <ul>
         <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About &amp; Events</a></li>
-        <li><a href="portal.html">Member Portal</a></li>
-        <li><a href="Apply.html">Register With G Form</a></li>
-        <li><a href="contact.html">Contact Us</a></li>
-        <li><a href="past.html" class="active">Past Events</a></li>
-        <li><a href="profile.html">Profile</a></li>
+        <li><a href="dashboard.html">Members</a></li>
+        <li><a href="admin.html" class="active">Admin</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
 <main>
-  <section class="hero">
+  <section class="hero page-hero">
     <div class="container">
-      <span class="eyebrow">Gallery</span>
-      <h1>Past <em>Events</em></h1>
-      <p>Memories and highlights from Crick 26' and Trip Trinco 26'.</p>
+      <span class="eyebrow">Admin Area</span>
+      <h1>Admin <em>Dashboard</em></h1>
+      <p>Manage the members of <span class="society-name">Unity For Children</span>.</p>
     </div>
   </section>
 
-  <section>
+  <!-- LOGIN -->
+  <section id="loginView">
     <div class="container">
-      <div id="peDynamic"></div>
-      <div class="pe-section">
-        <div class="pe-title-row">
-          <h2>Crick 26'</h2>
-          <span class="pe-badge">3 Photos</span>
-        </div>
-        <div class="pe-grid">
-          <figure class="pe-card">
-            <img src="Crick%2026%27.jpeg" alt="Crick 26 photo 1" />
-            <figcaption class="pe-caption">Crick 26' — Champions</figcaption>
-          </figure>
-          <figure class="pe-card">
-            <img src="Crick 27'. (3)jpeg.jpeg" alt="Crick 26 photo 2" />
-            <figcaption class="pe-caption">Crick 26' — Champions Team</figcaption>
-          </figure>
-          <figure class="pe-card">
-            <img src="Crick%2026%27%20%282%29.jpeg" alt="Crick 26 photo 3" />
-            <figcaption class="pe-caption">Crick 26' — Day Time</figcaption>
-          </figure>
+      <div class="auth a-login">
+        <div class="a-lock">🔐</div>
+        <form id="adminForm" novalidate>
+          <label for="a-pw">Admin password</label>
+          <input type="password" id="a-pw" autocomplete="current-password" placeholder="Enter admin password">
+          <button class="btn btn-red" type="submit" id="loginBtn">Log in</button>
+          <div class="msg" id="loginMsg" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="appView" class="hidden">
+    <div class="container">
+      <div class="a-top">
+        <h2>Overview</h2>
+        <div class="a-actions">
+          <button class="a-btn" id="refreshBtn" type="button">↻ Refresh</button>
+          <button class="a-btn" id="csvBtn" type="button">⬇ Export CSV</button>
+          <button class="a-btn solid" id="logoutBtn" type="button">Log out</button>
         </div>
       </div>
 
-      <div class="pe-section">
-        <div class="pe-title-row">
-          <h2>Trip Trinco 26'</h2>
-          <span class="pe-badge">2 Photos</span>
-        </div>
-        <div class="pe-grid">
-          <figure class="pe-card">
-            <img src="Trip%20Trinco%2026%27.jpeg" alt="Trip Trinco 26 photo 1" />
-            <figcaption class="pe-caption">Trip Trinco 26' — Koneshwaram Trincomalee</figcaption>
-          </figure>
-          <figure class="pe-card">
-            <img src="Trip%20Trinco%2026%27%20%282%29.jpeg" alt="Trip Trinco 26 photo 2" />
-            <figcaption class="pe-caption">Trip Trinco 26' — Male Crew</figcaption>
-          </figure>
-        </div>
+      <div class="a-stats">
+        <div class="stat"><span>Total Members</span><b id="sTotal">–</b></div>
+        <div class="stat"><span>This Month</span><b id="sMonth">–</b></div>
+        <div class="stat"><span>Last 7 Days</span><b id="sWeek">–</b></div>
+        <div class="stat"><span>Latest Member</span><b id="sLatest" style="font-size:1.15rem">–</b></div>
       </div>
+
+      <div class="a-panel">
+        <h3>New members per month</h3>
+        <div class="a-chart" id="chart"></div>
+      </div>
+
+      <div class="a-panel">
+        <div class="a-tools">
+          <h3 style="margin:0">All members</h3>
+          <input type="text" id="aSearch" class="a-search" placeholder="Search name, email or phone...">
+        </div>
+        <div class="a-wrap">
+          <table class="a-table">
+            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th></th></tr></thead>
+            <tbody id="aBody"><tr><td colspan="6" class="a-empty">Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <p class="a-note" id="aCount"></p>
+      </div>
+      <div class="a-panel" id="phPanel">
+        <h3>📸 Photo Gallery (Past Events)</h3>
+        <p class="a-note" style="margin-top:0">Photos uploaded here appear on the Past Events page automatically.</p>
+
+        <label class="ph-label" for="phEvent">Event name</label>
+        <input type="text" id="phEvent" list="phEvents" maxlength="80" placeholder="e.g. Crick 26'" autocomplete="off">
+        <datalist id="phEvents"></datalist>
+
+        <label class="a-btn ph-pick" for="phFiles">📷 Choose photos</label>
+        <input type="file" id="phFiles" accept="image/*" multiple hidden>
+        <div class="ph-preview" id="phPreview"></div>
+
+        <button class="btn btn-red" type="button" id="phUpload" disabled>⬆ Upload</button>
+        <div class="msg" id="phMsg" role="status"></div>
+
+        <h3 style="margin-top:26px">Uploaded photos</h3>
+        <div id="phListBox"><p class="a-empty">Loading...</p></div>
+      </div>
+
     </div>
   </section>
 </main>
 
 <footer>
   <div class="container row">
-    <div><b class="society-name">[Society Name]</b><br>Rathmalana East,Kothalawala pura<br>ufcrathmalana@gmai.com ·+94 000 0000</div>
-    <div>© <span class="year"></span> <span class="society-name">[Society Name]</span>. All rights reserved.</div>
+    <div><b class="society-name">Unity For Children</b><br>Rathmalana East, Kothalawala Pura<br>ufcrathmalana@gmail.com · +94 000 0000</div>
+    <div>© <span class="year"></span> <span class="society-name">Unity For Children</span>. All rights reserved.</div>
   </div>
 </footer>
 
 <script src="script.js"></script>
-
 <script>
 (function () {
-  var box = document.getElementById("peDynamic");
-  var statics = {};
-  Array.prototype.forEach.call(document.querySelectorAll(".pe-section"), function (sec) {
-    var h = sec.querySelector("h2");
-    if (h) statics[norm(h.textContent)] = sec;
-  });
+  const $ = (id) => document.getElementById(id);
+  const TOKEN_KEY = "ufc_admin_token";
+  let members = [];
 
   function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function say(text, ok) {
+    const m = $("loginMsg");
+    m.className = "msg " + (ok ? "ok" : "err");
+    m.textContent = text;
+  }
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? "–" : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  async function api(action, extra) {
+    const token = sessionStorage.getItem(TOKEN_KEY) || "";
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      body: JSON.stringify(Object.assign({ action: action, token: token }, extra || {}))
     });
-  }
-  function norm(s) { return String(s || "").replace(/[\u2018\u2019`\u00B4]/g, "'").replace(/\s+/g, " ").trim().toLowerCase(); }
-  function thumb(id, w) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + w; }
-  function label(n) { return n + (n === 1 ? " Photo" : " Photos"); }
-
-  function card(p) {
-    var cap = p.caption || p.event;
-    return '<figure class="pe-card"><img src="' + thumb(p.fileId, 1200) + '" data-fid="' + esc(p.fileId) +
-      '" alt="' + esc(cap) + '" loading="lazy"><figcaption class="pe-caption">' + esc(cap) + "</figcaption></figure>";
+    if (!res.ok) throw new Error("Request failed");
+    return res.json();
   }
 
-  function bindImages(root) {
-    Array.prototype.forEach.call(root.querySelectorAll("img[data-fid]:not([data-bound])"), function (img) {
-      img.setAttribute("data-bound", "1");
-      img.addEventListener("error", function () {
-        if (!img.dataset.tried) {
-          img.dataset.tried = "1";
-          img.src = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(img.dataset.fid);
-        } else {
-          var fig = img.closest("figure");
-          if (fig) fig.style.display = "none";
-        }
+  function showLogin() {
+    sessionStorage.removeItem(TOKEN_KEY);
+    $("appView").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+  }
+  function showApp() {
+    $("loginView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+  }
+
+  /* ---------- login ---------- */
+  $("adminForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pw = $("a-pw").value;
+    if (!pw) return say("Please enter the password.", false);
+    const btn = $("loginBtn");
+    btn.disabled = true;
+    say("Checking...", true);
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "admin_login", password: pw })
       });
-    });
-  }
-
-  function render(photos) {
-    var order = [], groups = {};
-    photos.forEach(function (p, idx) {
-      var key = norm(p.event);
-      if (!groups[key]) { groups[key] = { name: p.event, items: [], last: 0 }; order.push(key); }
-      groups[key].items.push(p);
-      groups[key].last = idx;
-    });
-    order.sort(function (a, b) { return groups[b].last - groups[a].last; });
-
-    var html = "";
-    order.forEach(function (key) {
-      var g = groups[key];
-      var cards = g.items.map(card).join("");
-      var sec = statics[key];
-      if (sec) {                                   // කලින් තිබුණු event එකක් නම් ඒකටම එකතු කරනවා
-        var grid = sec.querySelector(".pe-grid");
-        var badge = sec.querySelector(".pe-badge");
-        grid.insertAdjacentHTML("beforeend", cards);
-        if (badge) badge.textContent = label(grid.children.length);
-      } else {                                     // අලුත් event එකක් නම් අලුත් කොටසක්
-        html += '<div class="pe-section"><div class="pe-title-row"><h2>' + esc(g.name) + '</h2><span class="pe-badge">' +
-          label(g.items.length) + '</span></div><div class="pe-grid">' + cards + "</div></div>";
+      if (!res.ok) throw new Error("Request failed");
+      const r = await res.json();
+      if (r.status === "success" && r.token) {
+        sessionStorage.setItem(TOKEN_KEY, r.token);
+        $("a-pw").value = "";
+        say("", true);
+        showApp();
+        load();
+      } else {
+        say(r.message || "Login failed.", false);
       }
-    });
-    box.innerHTML = html;
-    bindImages(document);
-  }
-
-  /* ---------- lightbox ---------- */
-  function openLightbox(src) {
-    var lb = document.createElement("div");
-    lb.className = "pe-lb";
-    lb.innerHTML = '<button type="button" aria-label="Close">✕</button><img alt="">';
-    lb.querySelector("img").src = src;
-    function close() { lb.remove(); document.removeEventListener("keydown", onKey); }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    lb.addEventListener("click", close);
-    document.addEventListener("keydown", onKey);
-    document.body.appendChild(lb);
-  }
-  document.addEventListener("click", function (e) {
-    var img = e.target.closest && e.target.closest(".pe-card img[data-fid]");
-    if (img) openLightbox(thumb(img.dataset.fid, 2000));
+    } catch (err) {
+      say("Network error. Please try again.", false);
+    }
+    btn.disabled = false;
   });
 
-  /* ---------- load ---------- */
-  box.innerHTML = '<p class="pe-loading">Loading new photos…</p>';
-  fetch(WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "get_photos" }) })
-    .then(function (r) { if (!r.ok) throw new Error("x"); return r.json(); })
-    .then(function (r) {
-      if (r.status !== "success" || !Array.isArray(r.photos)) throw new Error("x");
-      render(r.photos);
-    })
-    .catch(function () { box.innerHTML = ""; });
+  /* ---------- load data ---------- */
+  async function load() {
+    loadPhotos();
+    const btn = $("refreshBtn");
+    btn.disabled = true;
+    $("aBody").innerHTML = '<tr><td colspan="6" class="a-empty">Loading...</td></tr>';
+    try {
+      const r = await api("admin_members");
+      if (r.status === "unauthorized") { showLogin(); say(r.message, false); return; }
+      if (r.status !== "success" || !Array.isArray(r.members)) throw new Error("Bad response");
+      members = r.members;
+      renderStats();
+      renderChart();
+      renderTable();
+    } catch (err) {
+      $("aBody").innerHTML = '<tr><td colspan="6" class="a-empty">Unable to load members. Try Refresh.</td></tr>';
+    }
+    btn.disabled = false;
+  }
+
+  /* ---------- stats + chart ---------- */
+  function renderStats() {
+    const now = new Date();
+    const weekAgo = Date.now() - 7 * 86400000;
+    let month = 0, week = 0, latest = null;
+    members.forEach((m) => {
+      const d = new Date(m.joined);
+      if (isNaN(d)) return;
+      if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) month++;
+      if (d.getTime() >= weekAgo) week++;
+      if (!latest || d > new Date(latest.joined)) latest = m;
+    });
+    $("sTotal").textContent = members.length;
+    $("sMonth").textContent = month;
+    $("sWeek").textContent = week;
+    $("sLatest").textContent = latest ? latest.name : "–";
+  }
+
+  function renderChart() {
+    const now = new Date();
+    const buckets = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      buckets.push({ y: d.getFullYear(), m: d.getMonth(), label: d.toLocaleDateString("en-GB", { month: "short" }), n: 0 });
+    }
+    members.forEach((m) => {
+      const d = new Date(m.joined);
+      if (isNaN(d)) return;
+      const b = buckets.find((x) => x.y === d.getFullYear() && x.m === d.getMonth());
+      if (b) b.n++;
+    });
+    const max = Math.max(1, ...buckets.map((b) => b.n));
+    $("chart").innerHTML = buckets.map((b) =>
+      '<div class="a-col"><span class="a-val">' + b.n + '</span><div class="a-bar" data-h="' +
+      Math.max(b.n ? 6 : 2, Math.round((b.n / max) * 100)) + '"></div><span class="a-lab">' + esc(b.label) + "</span></div>"
+    ).join("");
+    requestAnimationFrame(() => setTimeout(() => {
+      document.querySelectorAll(".a-bar").forEach((el) => (el.style.height = el.dataset.h + "%"));
+    }, 50));
+  }
+
+  /* ---------- table ---------- */
+  function renderTable() {
+    const q = $("aSearch").value.trim().toLowerCase();
+    const list = members
+      .filter((m) => (m.name + " " + m.email + " " + m.phone).toLowerCase().includes(q))
+      .sort((a, b) => new Date(b.joined) - new Date(a.joined));
+
+    $("aCount").textContent = "Showing " + list.length + " of " + members.length + " members";
+
+    if (!list.length) {
+      $("aBody").innerHTML = '<tr><td colspan="6" class="a-empty">No members found.</td></tr>';
+      return;
+    }
+    $("aBody").innerHTML = list.map((m, i) =>
+      "<tr><td>" + (i + 1) + "</td><td><b>" + esc(m.name) + "</b></td>" +
+      "<td>" + (m.email ? '<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + "</a>" : "–") + "</td>" +
+      "<td>" + (m.phone ? '<a href="tel:' + esc(m.phone.replace(/\s/g, "")) + '">' + esc(m.phone) + "</a>" : "–") + "</td>" +
+      "<td>" + esc(fmtDate(m.joined)) + "</td>" +
+      '<td><button class="a-del" data-row="' + m.row + '" data-email="' + esc(m.email) + '" data-name="' + esc(m.name) + '">Delete</button></td></tr>'
+    ).join("");
+  }
+
+  $("aSearch").addEventListener("input", renderTable);
+
+  $("aBody").addEventListener("click", async (e) => {
+    const b = e.target.closest(".a-del");
+    if (!b) return;
+    if (!confirm("Delete member \"" + b.dataset.name + "\"?\nThis cannot be undone.")) return;
+    b.disabled = true;
+    try {
+      const r = await api("admin_delete", { row: Number(b.dataset.row), email: b.dataset.email });
+      if (r.status === "unauthorized") { showLogin(); say(r.message, false); return; }
+      alert(r.message || "Done.");
+      load();
+    } catch (err) {
+      alert("Network error. Please try again.");
+      b.disabled = false;
+    }
+  });
+
+  /* ---------- csv export ---------- */
+  function csvCell(v) {
+    let s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s) && !/^\+?[\d\s-]+$/.test(s)) s = "'" + s; // Excel formula injection වලින් ආරක්ෂාව
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  $("csvBtn").addEventListener("click", () => {
+    const rows = [["Name", "Email", "Phone", "Joined"]].concat(
+      members.map((m) => [m.name, m.email, m.phone, fmtDate(m.joined)])
+    );
+    const csv = "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ufc-members.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  $("refreshBtn").addEventListener("click", load);
+
+  $("logoutBtn").addEventListener("click", async () => {
+    try { await api("admin_logout"); } catch (e) {}
+    showLogin();
+    say("You have been logged out.", true);
+  });
+
+
+  /* ---------- photo gallery ---------- */
+  let photos = [];
+  let picked = [];
+  const MAX_SIDE = 1600;
+
+  function driveThumb(id, w) {
+    return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + (w || 400);
+  }
+  function pmsg(text, ok) {
+    const m = $("phMsg");
+    m.className = "msg " + (ok ? "ok" : "err");
+    m.textContent = text;
+  }
+
+  // ෆොටෝ එක පොඩි කරලා (උපරිම 1600px) JPEG base64 එකක් හදනවා
+  function compress(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const k = Math.min(1, MAX_SIDE / Math.max(w, h));
+        w = Math.max(1, Math.round(w * k));
+        h = Math.max(1, Math.round(h * k));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        c.toBlob((blob) => {
+          if (!blob) return reject(new Error("Could not process the image"));
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result).split(",")[1]);
+          fr.onerror = () => reject(new Error("Could not read the image"));
+          fr.readAsDataURL(blob);
+        }, "image/jpeg", 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Unsupported image")); };
+      img.src = url;
+    });
+  }
+
+  function renderPicked() {
+    $("phPreview").innerHTML = picked.map((p, i) =>
+      '<div class="ph-item"><img src="' + p.url + '" alt="">' +
+      '<input type="text" maxlength="140" placeholder="Caption (optional)" data-i="' + i + '" value="' + esc(p.caption) + '">' +
+      '<button type="button" class="a-del" data-rm="' + i + '" aria-label="Remove">✕</button></div>'
+    ).join("");
+    $("phUpload").disabled = !picked.length;
+  }
+
+  $("phFiles").addEventListener("change", (e) => {
+    Array.from(e.target.files || []).forEach((f) => {
+      if (/^image\//.test(f.type)) picked.push({ file: f, url: URL.createObjectURL(f), caption: "" });
+    });
+    e.target.value = "";
+    renderPicked();
+  });
+  $("phPreview").addEventListener("input", (e) => {
+    const i = e.target.dataset.i;
+    if (i != null && picked[+i]) picked[+i].caption = e.target.value;
+  });
+  $("phPreview").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rm]");
+    if (!b) return;
+    const p = picked.splice(+b.dataset.rm, 1)[0];
+    if (p) URL.revokeObjectURL(p.url);
+    renderPicked();
+  });
+
+  $("phUpload").addEventListener("click", async () => {
+    const ev = $("phEvent").value.trim();
+    if (!ev) return pmsg("Please enter the event name.", false);
+    if (!picked.length) return pmsg("Please choose at least one photo.", false);
+
+    const queue = picked.slice();
+    const failed = [];
+    let ok = 0, lastErr = "";
+    $("phUpload").disabled = true;
+
+    for (let i = 0; i < queue.length; i++) {
+      pmsg("Uploading " + (i + 1) + " of " + queue.length + "...", true);
+      try {
+        const b64 = await compress(queue[i].file);
+        const r = await api("admin_upload_photo", {
+          event: ev, caption: queue[i].caption.trim(), mime: "image/jpeg", data: b64
+        });
+        if (r.status === "unauthorized") {
+          picked = queue.slice(i);
+          renderPicked();
+          showLogin(); say(r.message, false);
+          return;
+        }
+        if (r.status === "success") { ok++; URL.revokeObjectURL(queue[i].url); }
+        else { failed.push(queue[i]); lastErr = r.message || "Upload failed."; }
+      } catch (err) {
+        failed.push(queue[i]);
+        lastErr = err.message || "Network error.";
+      }
+    }
+    picked = failed;
+    renderPicked();
+    pmsg(ok + " of " + queue.length + " uploaded." + (failed.length ? " " + lastErr : ""), !failed.length);
+    if (ok) loadPhotos();
+  });
+
+  async function loadPhotos() {
+    $("phListBox").innerHTML = '<p class="a-empty">Loading...</p>';
+    try {
+      const res = await fetch(WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "get_photos" }) });
+      if (!res.ok) throw new Error("Request failed");
+      const r = await res.json();
+      if (r.status !== "success" || !Array.isArray(r.photos)) throw new Error("Bad response");
+      photos = r.photos;
+      renderPhotos();
+    } catch (err) {
+      $("phListBox").innerHTML = '<p class="a-empty">Unable to load photos. Try Refresh.</p>';
+    }
+  }
+
+  function renderPhotos() {
+    const order = [];
+    const groups = {};
+    photos.forEach((p, idx) => {
+      if (!groups[p.event]) { groups[p.event] = []; order.push(p.event); }
+      groups[p.event].push(p);
+      groups[p.event].last = idx;
+    });
+    order.sort((x, y) => groups[y].last - groups[x].last);
+
+    $("phEvents").innerHTML = order.map((e) => '<option value="' + esc(e) + '">').join("");
+
+    if (!photos.length) {
+      $("phListBox").innerHTML = '<p class="a-empty">No photos uploaded yet.</p>';
+      return;
+    }
+    $("phListBox").innerHTML = order.map((ev) =>
+      '<div class="ph-group"><h4>' + esc(ev) + " <small>(" + groups[ev].length + ')</small></h4><div class="ph-list">' +
+      groups[ev].map((p) =>
+        '<div class="ph-card"><img loading="lazy" src="' + driveThumb(p.fileId, 300) + '" alt="">' +
+        "<div>" + esc(p.caption || "—") +
+        '<button class="a-del" data-row="' + p.row + '" data-file="' + esc(p.fileId) + '">Delete</button></div></div>'
+      ).join("") + "</div></div>"
+    ).join("");
+  }
+
+  $("phListBox").addEventListener("click", async (e) => {
+    const b = e.target.closest(".a-del");
+    if (!b) return;
+    if (!confirm("Delete this photo?\nThis cannot be undone.")) return;
+    b.disabled = true;
+    try {
+      const r = await api("admin_delete_photo", { row: Number(b.dataset.row), fileId: b.dataset.file });
+      if (r.status === "unauthorized") { showLogin(); say(r.message, false); return; }
+      if (r.status !== "success") alert(r.message || "Could not delete.");
+      loadPhotos();
+    } catch (err) {
+      alert("Network error. Please try again.");
+      b.disabled = false;
+    }
+  });
+
+  /* ---------- start ---------- */
+  if (sessionStorage.getItem(TOKEN_KEY)) {
+    showApp();
+    load();
+  }
 })();
 </script>
 </body>
