@@ -12,6 +12,26 @@
   ];
   var root = document.documentElement;
 
+  /* ---------- LITE MODE (slow phones) ---------- */
+  var LKEY = "ufc_lite";                       // auto | on | off
+  function liteSetting() {
+    try { var v = localStorage.getItem(LKEY); if (v === "on" || v === "off") return v; } catch (e) {}
+    return "auto";
+  }
+  function autoLite() {
+    try {
+      var n = navigator, c = n.connection || {};
+      if (c.saveData) return true;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+      var touch = window.matchMedia("(pointer: coarse)").matches;      // phone / tablet
+      if (touch && ((n.deviceMemory && n.deviceMemory <= 4) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4))) return true;
+    } catch (e) {}
+    return false;
+  }
+  function effectiveLite(s) { return s === "on" || (s === "auto" && autoLite()); }
+  var liteNow = effectiveLite(liteSetting());
+  if (liteNow) root.classList.add("lite");
+
   function saved() {
     try { var t = localStorage.getItem(KEY); if (t) return t; } catch (e) {}
     var m = /^ufc_theme:(\w+)$/.exec(window.name || ""); if (m) return m[1];
@@ -32,7 +52,10 @@
     wrap.innerHTML =
       '<div class="ufc-theme-panel" role="group" aria-label="Choose a colour theme">' +
         '<p class="ufc-theme-title">Theme</p><div class="ufc-theme-row"></div>' +
-        '<p class="ufc-theme-name"></p></div>' +
+        '<p class="ufc-theme-name"></p>' +
+        '<label class="ufc-lite"><input type="checkbox" class="ufc-lite-cb"><span class="ufc-tick" aria-hidden="true">✓</span>' +
+        '<span class="ufc-lite-txt">⚡ Lite mode</span></label>' +
+        '<p class="ufc-hint">Fewer effects = no lag on slow phones</p></div>' +
       '<button type="button" class="ufc-theme-fab" aria-label="Change colour theme" aria-expanded="false">🎨</button>';
     var row = wrap.querySelector(".ufc-theme-row");
     var nameEl = wrap.querySelector(".ufc-theme-name");
@@ -44,6 +67,13 @@
       b.setAttribute("aria-label", t.label); b.title = t.label; b.dataset.id = t.id;
       b.addEventListener("click", function () { choose(t.id); });
       row.appendChild(b);
+    });
+
+    var cb = wrap.querySelector(".ufc-lite-cb");
+    cb.checked = liteNow;                                  // දැන් lite ද කියලා tick එකෙන් පෙන්නනවා
+    cb.addEventListener("change", function () {
+      try { localStorage.setItem(LKEY, cb.checked ? "on" : "off"); } catch (err) {}
+      location.reload();                                   // effects JS එකෙන් පටන් ගන්න/නවත්තන්න reload එකක් ඕන
     });
 
     function mark() {
