@@ -72,6 +72,24 @@
   .ph-card img{display:block;width:100%;height:110px;object-fit:cover}
   .ph-card > div{padding:8px;font-size:.8rem;word-break:break-word}
   .ph-card .a-del{margin-top:6px;width:100%}
+
+  /* --- events manager --- */
+  .ev-text{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;box-sizing:border-box}
+  .ev-icons{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .ev-icons button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--yel-l);font-size:1.2rem;cursor:pointer;padding:0}
+  .ev-check{display:flex;align-items:center;gap:8px;margin:14px 0;font-weight:600}
+  .ev-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .ev-seed{display:none;padding:12px 14px;border-radius:12px;border:1px dashed var(--line);background:var(--yel-l);margin:8px 0 14px;font-size:.9rem}
+  .ev-seed button{margin-top:10px}
+  .ev-item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--yel-l);margin-bottom:10px}
+  .ev-item.past{opacity:.6}
+  .ev-date{flex:none;width:56px;text-align:center;line-height:1.15}
+  .ev-date b{display:block;font-size:1.3rem}
+  .ev-date span{font-size:.68rem;text-transform:uppercase;opacity:.75}
+  .ev-main{flex:1;min-width:0;word-break:break-word}
+  .ev-main small{display:block;color:var(--muted)}
+  .ev-badge{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--red);color:var(--on-a,#fff);margin-left:6px;vertical-align:middle}
+  .ev-actions{display:flex;flex-direction:column;gap:6px;flex:none}
 </style>
 </head>
 <body>
@@ -171,6 +189,48 @@
         <h3 style="margin-top:26px">Uploaded photos</h3>
         <div id="phListBox"><p class="a-empty">Loading...</p></div>
       </div>
+      <div class="a-panel" id="evPanel">
+        <h3>📅 Events</h3>
+        <p class="a-note" style="margin-top:0">Events added here appear on the Home notice board and the About page automatically.</p>
+
+        <div class="ev-seed" id="evSeedBox">
+          The website is still showing its built-in events. Import them once so you can edit or delete them here.
+          <br><button class="a-btn" type="button" id="evSeed">⬇ Import current events</button>
+        </div>
+
+        <label class="ph-label" for="evTitle">Title</label>
+        <input type="text" id="evTitle" maxlength="100" placeholder="e.g. Annual Dinner" autocomplete="off">
+
+        <label class="ph-label" for="evDate">Date</label>
+        <input type="date" id="evDate" class="ev-text">
+
+        <label class="ph-label" for="evDesc">Description (time, place, details)</label>
+        <textarea id="evDesc" class="ev-text" rows="3" maxlength="400" placeholder="e.g. Community hall, 6:00 PM. All members welcome."></textarea>
+
+        <label class="ph-label" for="evTag">Tag (optional)</label>
+        <input type="text" id="evTag" list="evTags" maxlength="40" placeholder="e.g. Sport Event" autocomplete="off">
+        <datalist id="evTags"></datalist>
+
+        <label class="ph-label" for="evIcon">Icon (optional)</label>
+        <div class="ev-icons">
+          <button type="button" data-ic="🗳️">🗳️</button><button type="button" data-ic="🍽️">🍽️</button><button type="button" data-ic="🏏">🏏</button>
+          <button type="button" data-ic="🎁">🎁</button><button type="button" data-ic="🎉">🎉</button><button type="button" data-ic="🏆">🏆</button>
+          <button type="button" data-ic="📢">📢</button><button type="button" data-ic="⚽">⚽</button><button type="button" data-ic="🎤">🎤</button>
+        </div>
+        <input type="text" id="evIcon" maxlength="8" placeholder="Tap an icon above, or type one" autocomplete="off">
+
+        <label class="ev-check"><input type="checkbox" id="evImp"> ⭐ Mark as important (highlighted on Home)</label>
+
+        <div class="ev-btns">
+          <button class="btn btn-red" type="button" id="evSave">➕ Add event</button>
+          <button class="a-btn" type="button" id="evCancel" style="display:none">Cancel</button>
+        </div>
+        <div class="msg" id="evMsg" role="status"></div>
+
+        <h3 style="margin-top:26px">All events</h3>
+        <div id="evListBox"><p class="a-empty">Loading...</p></div>
+      </div>
+
 
     </div>
   </section>
@@ -257,6 +317,7 @@
   /* ---------- load data ---------- */
   async function load() {
     loadPhotos();
+    loadEvents();
     const btn = $("refreshBtn");
     btn.disabled = true;
     $("aBody").innerHTML = '<tr><td colspan="6" class="a-empty">Loading...</td></tr>';
@@ -388,7 +449,7 @@
   /* ---------- photo gallery ---------- */
   let photos = [];
   let picked = [];
-  const MAX_SIDE = 1600;
+  const MAX_SIDE = 1400;
 
   function driveThumb(id, w) {
     return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + (w || 400);
@@ -422,7 +483,7 @@
           fr.onload = () => resolve(String(fr.result).split(",")[1]);
           fr.onerror = () => reject(new Error("Could not read the image"));
           fr.readAsDataURL(blob);
-        }, "image/jpeg", 0.82);
+        }, "image/jpeg", 0.8);
       };
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Unsupported image")); };
       img.src = url;
@@ -546,6 +607,144 @@
     } catch (err) {
       alert("Network error. Please try again.");
       b.disabled = false;
+    }
+  });
+
+
+  /* ---------- events ---------- */
+  let events = [];
+  let evInit = true;
+  let editing = null;
+  const EV_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  function todayStr() {
+    const d = new Date(), p = (n) => (n < 10 ? "0" : "") + n;
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function emsg(text, ok) {
+    const m = $("evMsg");
+    m.className = "msg " + (ok ? "ok" : "err");
+    m.textContent = text;
+  }
+  function evReset() {
+    editing = null;
+    ["evTitle", "evDate", "evDesc", "evTag", "evIcon"].forEach((id) => { $(id).value = ""; });
+    $("evImp").checked = false;
+    $("evSave").textContent = "➕ Add event";
+    $("evCancel").style.display = "none";
+  }
+
+  document.querySelector(".ev-icons").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ic]");
+    if (b) $("evIcon").value = b.dataset.ic;
+  });
+  $("evCancel").addEventListener("click", () => { evReset(); emsg("", true); $("evMsg").className = "msg"; });
+
+  $("evSave").addEventListener("click", async () => {
+    const f = {
+      title: $("evTitle").value.trim(), date: $("evDate").value, description: $("evDesc").value.trim(),
+      tag: $("evTag").value.trim(), icon: $("evIcon").value.trim(), important: $("evImp").checked
+    };
+    if (!f.title) return emsg("Please enter the event title.", false);
+    if (!f.date) return emsg("Please choose the date.", false);
+
+    $("evSave").disabled = true;
+    try {
+      const payload = editing ? Object.assign({}, f, { row: editing.row, origDate: editing.date, origTitle: editing.title }) : f;
+      const r = await api(editing ? "admin_update_event" : "admin_add_event", payload);
+      if (r.status === "unauthorized") { showLogin(); say(r.message, false); return; }
+      if (r.status !== "success") return emsg(r.message || "Could not save the event.", false);
+      emsg(editing ? "Event updated." : "Event added.", true);
+      evReset();
+      loadEvents();
+    } catch (err) {
+      emsg("Network error. Please try again.", false);
+    } finally {
+      $("evSave").disabled = false;
+    }
+  });
+
+  $("evSeed").addEventListener("click", async () => {
+    $("evSeed").disabled = true;
+    try {
+      const r = await api("admin_seed_events", {});
+      if (r.status === "unauthorized") { showLogin(); say(r.message, false); return; }
+      if (r.status !== "success") emsg(r.message || "Could not import.", false);
+      else emsg(r.message, true);
+      loadEvents();
+    } catch (err) {
+      emsg("Network error. Please try again.", false);
+    } finally {
+      $("evSeed").disabled = false;
+    }
+  });
+
+  async function loadEvents() {
+    $("evListBox").innerHTML = '<p class="a-empty">Loading...</p>';
+    try {
+      const res = await fetch(WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "get_events" }) });
+      if (!res.ok) throw new Error("Request failed");
+      const r = await res.json();
+      if (r.status !== "success" || !Array.isArray(r.events)) throw new Error("Bad response");
+      events = r.events;
+      evInit = !!r.initialized;
+      renderEvents();
+    } catch (err) {
+      $("evListBox").innerHTML = '<p class="a-empty">Unable to load events. Try Refresh.</p>';
+    }
+  }
+
+  function renderEvents() {
+    $("evSeedBox").style.display = evInit ? "none" : "block";
+    const tags = [...new Set(events.map((e) => e.tag).filter(Boolean))];
+    $("evTags").innerHTML = tags.map((t) => '<option value="' + esc(t) + '">').join("");
+
+    if (!evInit) { $("evListBox").innerHTML = '<p class="a-empty">No events saved yet.</p>'; return; }
+    if (!events.length) { $("evListBox").innerHTML = '<p class="a-empty">No events yet. Add the first one above.</p>'; return; }
+
+    const t = todayStr();
+    const by = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    const list = events.filter((e) => e.date >= t).sort(by).concat(events.filter((e) => e.date < t).sort(by).reverse());
+    $("evListBox").innerHTML = list.map((e) =>
+      '<div class="ev-item' + (e.date < t ? " past" : "") + '">' +
+        '<div class="ev-date"><b>' + e.date.slice(8, 10) + "</b><span>" + EV_MON[+e.date.slice(5, 7) - 1] + " " + e.date.slice(0, 4) + "</span></div>" +
+        '<div class="ev-main"><strong>' + esc((e.icon ? e.icon + " " : "") + e.title) + "</strong>" +
+          (e.important ? '<span class="ev-badge">Important</span>' : "") +
+          "<small>" + esc([e.tag, e.date < t ? "Past" : "", e.description].filter(Boolean).join(" · ")) + "</small></div>" +
+        '<div class="ev-actions"><button class="a-btn" data-edit="' + e.row + '">Edit</button>' +
+        '<button class="a-del" data-row="' + e.row + '">Delete</button></div></div>'
+    ).join("");
+  }
+
+  $("evListBox").addEventListener("click", async (e) => {
+    const ed = e.target.closest("[data-edit]");
+    if (ed) {
+      const ev = events.find((x) => String(x.row) === ed.dataset.edit);
+      if (!ev) return;
+      editing = { row: ev.row, date: ev.date, title: ev.title };
+      $("evTitle").value = ev.title; $("evDate").value = ev.date; $("evDesc").value = ev.description;
+      $("evTag").value = ev.tag; $("evIcon").value = ev.icon; $("evImp").checked = !!ev.important;
+      $("evSave").textContent = "💾 Save changes";
+      $("evCancel").style.display = "";
+      $("evMsg").className = "msg";
+      $("evPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    const del = e.target.closest(".a-del");
+    if (!del) return;
+    const ev = events.find((x) => String(x.row) === del.dataset.row);
+    if (!ev) return;
+    if (!confirm('Delete "' + ev.title + '"?\nThis cannot be undone.')) return;
+    del.disabled = true;
+    try {
+      const r = await api("admin_delete_event", { row: ev.row, date: ev.date, title: ev.title });
+      if (r.status === "unauthorized") { showLogin(); say(r.message, false); return; }
+      if (r.status !== "success") alert(r.message || "Could not delete.");
+      if (editing && editing.row === ev.row) evReset();
+      loadEvents();
+    } catch (err) {
+      alert("Network error. Please try again.");
+      del.disabled = false;
     }
   });
 
