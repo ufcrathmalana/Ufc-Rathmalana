@@ -172,5 +172,58 @@
   </div>
 </footer>
 <script src="script.js"></script>
+
+<script>
+/* Events cards: admin එකෙන් දාන events ඉබේම පෙන්නනවා (අවශ්‍ය නම් HTML එකේ තියෙන ඒවා fallback) */
+(function () {
+  var box = document.querySelector("#events .cards");
+  if (!box) return;
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  var now = new Date();
+  var today = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  function byDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.title < b.title ? -1 : 1); }
+  function getEvents() {
+    return fetch(WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "get_events" }) })
+      .then(function (r) { if (!r.ok) throw new Error("x"); return r.json(); })
+      .then(function (r) {
+        if (r.status !== "success" || !r.initialized || !Array.isArray(r.events)) throw new Error("not ready");
+        return r.events;     // Events tab එක තාම setup කරලා නැත්නම් HTML එකේ තියෙන events එහෙමම පෙන්නනවා
+      });
+  }
+
+  var THUMB = ["", " y", " d"];
+  getEvents().then(function (events) {
+    var up = events.filter(function (e) { return e.date >= today; }).sort(byDate);
+    var past = events.filter(function (e) { return e.date < today; }).sort(byDate).reverse();
+    var all = up.concat(past);
+    if (!all.length) {
+      box.innerHTML = '<p style="color:var(--muted);padding:6px 0">No events yet. Please check back soon!</p>';
+      return;
+    }
+    var year = String(now.getFullYear());
+    box.innerHTML = all.map(function (e, i) {
+      var upcoming = e.date >= today;
+      var when = +e.date.slice(8, 10) + " " + MON[+e.date.slice(5, 7) - 1] + (e.date.slice(0, 4) !== year ? " " + e.date.slice(0, 4) : "");
+      return '<div class="card" data-kind="' + (upcoming ? "upcoming" : "past") + '">' +
+        '<div class="thumb' + THUMB[i % 3] + '">' + esc(e.icon || "🎉") + "</div>" +
+        '<div class="pad"><span class="tag' + (upcoming ? " y" : "") + '">' + (upcoming ? "Upcoming" : "Past") + " · " + esc(when) + "</span>" +
+        "<h3>" + esc(e.title) + "</h3>" + (e.description ? "<p>" + esc(e.description) + "</p>" : "") + "</div></div>";
+    }).join("");
+    var chip = document.querySelector('.chip[aria-pressed="true"]');       // filter කලින්ම තෝරලා නම් ඒක දානවා
+    var f = chip ? chip.dataset.filter : "all";
+    if (f && f !== "all") {
+      Array.prototype.forEach.call(box.querySelectorAll("[data-kind]"), function (el) {
+        el.classList.toggle("hidden", el.dataset.kind !== f);
+      });
+    }
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>
