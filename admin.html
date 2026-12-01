@@ -57,6 +57,21 @@
 
   @media(max-width:900px){.a-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:720px){.a-panel{padding:14px;border-radius:14px}.a-chart{gap:8px}}
+
+  /* --- photo gallery manager --- */
+  .ph-label{display:block;font-weight:600;margin:12px 0 6px}
+  .ph-pick{display:inline-block;margin:6px 0 4px}
+  .ph-preview{display:grid;gap:10px;margin:10px 0}
+  .ph-item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--yel-l);border:1px solid var(--line)}
+  .ph-item img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+  .ph-item input{flex:1;min-width:0;padding:8px 10px}
+  .ph-group h4{margin:18px 0 8px}
+  .ph-group h4 small{font-weight:500;color:var(--muted)}
+  .ph-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .ph-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--yel-l)}
+  .ph-card img{display:block;width:100%;height:110px;object-fit:cover}
+  .ph-card > div{padding:8px;font-size:.8rem;word-break:break-word}
+  .ph-card .a-del{margin-top:6px;width:100%}
 </style>
 </head>
 <body>
@@ -138,6 +153,25 @@
         </div>
         <p class="a-note" id="aCount"></p>
       </div>
+      <div class="a-panel" id="phPanel">
+        <h3>📸 Photo Gallery (Past Events)</h3>
+        <p class="a-note" style="margin-top:0">Photos uploaded here appear on the Past Events page automatically.</p>
+
+        <label class="ph-label" for="phEvent">Event name</label>
+        <input type="text" id="phEvent" list="phEvents" maxlength="80" placeholder="e.g. Crick 26'" autocomplete="off">
+        <datalist id="phEvents"></datalist>
+
+        <label class="a-btn ph-pick" for="phFiles">📷 Choose photos</label>
+        <input type="file" id="phFiles" accept="image/*" multiple hidden>
+        <div class="ph-preview" id="phPreview"></div>
+
+        <button class="btn btn-red" type="button" id="phUpload" disabled>⬆ Upload</button>
+        <div class="msg" id="phMsg" role="status"></div>
+
+        <h3 style="margin-top:26px">Uploaded photos</h3>
+        <div id="phListBox"><p class="a-empty">Loading...</p></div>
+      </div>
+
     </div>
   </section>
 </main>
@@ -222,6 +256,7 @@
 
   /* ---------- load data ---------- */
   async function load() {
+    loadPhotos();
     const btn = $("refreshBtn");
     btn.disabled = true;
     $("aBody").innerHTML = '<tr><td colspan="6" class="a-empty">Loading...</td></tr>';
@@ -347,6 +382,171 @@
     try { await api("admin_logout"); } catch (e) {}
     showLogin();
     say("You have been logged out.", true);
+  });
+
+
+  /* ---------- photo gallery ---------- */
+  let photos = [];
+  let picked = [];
+  const MAX_SIDE = 1600;
+
+  function driveThumb(id, w) {
+    return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + (w || 400);
+  }
+  function pmsg(text, ok) {
+    const m = $("phMsg");
+    m.className = "msg " + (ok ? "ok" : "err");
+    m.textContent = text;
+  }
+
+  // ෆොටෝ එක පොඩි කරලා (උපරිම 1600px) JPEG base64 එකක් හදනවා
+  function compress(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const k = Math.min(1, MAX_SIDE / Math.max(w, h));
+        w = Math.max(1, Math.round(w * k));
+        h = Math.max(1, Math.round(h * k));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        c.toBlob((blob) => {
+          if (!blob) return reject(new Error("Could not process the image"));
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result).split(",")[1]);
+          fr.onerror = () => reject(new Error("Could not read the image"));
+          fr.readAsDataURL(blob);
+        }, "image/jpeg", 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Unsupported image")); };
+      img.src = url;
+    });
+  }
+
+  function renderPicked() {
+    $("phPreview").innerHTML = picked.map((p, i) =>
+      '<div class="ph-item"><img src="' + p.url + '" alt="">' +
+      '<input type="text" maxlength="140" placeholder="Caption (optional)" data-i="' + i + '" value="' + esc(p.caption) + '">' +
+      '<button type="button" class="a-del" data-rm="' + i + '" aria-label="Remove">✕</button></div>'
+    ).join("");
+    $("phUpload").disabled = !picked.length;
+  }
+
+  $("phFiles").addEventListener("change", (e) => {
+    Array.from(e.target.files || []).forEach((f) => {
+      if (/^image\//.test(f.type)) picked.push({ file: f, url: URL.createObjectURL(f), caption: "" });
+    });
+    e.target.value = "";
+    renderPicked();
+  });
+  $("phPreview").addEventListener("input", (e) => {
+    const i = e.target.dataset.i;
+    if (i != null && picked[+i]) picked[+i].caption = e.target.value;
+  });
+  $("phPreview").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rm]");
+    if (!b) return;
+    const p = picked.splice(+b.dataset.rm, 1)[0];
+    if (p) URL.revokeObjectURL(p.url);
+    renderPicked();
+  });
+
+  $("phUpload").addEventListener("click", async () => {
+    const ev = $("phEvent").value.trim();
+    if (!ev) return pmsg("Please enter the event name.", false);
+    if (!picked.length) return pmsg("Please choose at least one photo.", false);
+
+    const queue = picked.slice();
+    const failed = [];
+    let ok = 0, lastErr = "";
+    $("phUpload").disabled = true;
+
+    for (let i = 0; i < queue.length; i++) {
+      pmsg("Uploading " + (i + 1) + " of " + queue.length + "...", true);
+      try {
+        const b64 = await compress(queue[i].file);
+        const r = await api("admin_upload_photo", {
+          event: ev, caption: queue[i].caption.trim(), mime: "image/jpeg", data: b64
+        });
+        if (r.status === "unauthorized") {
+          picked = queue.slice(i);
+          renderPicked();
+          showLogin(); say(r.message, false);
+          return;
+        }
+        if (r.status === "success") { ok++; URL.revokeObjectURL(queue[i].url); }
+        else { failed.push(queue[i]); lastErr = r.message || "Upload failed."; }
+      } catch (err) {
+        failed.push(queue[i]);
+        lastErr = err.message || "Network error.";
+      }
+    }
+    picked = failed;
+    renderPicked();
+    pmsg(ok + " of " + queue.length + " uploaded." + (failed.length ? " " + lastErr : ""), !failed.length);
+    if (ok) loadPhotos();
+  });
+
+  async function loadPhotos() {
+    $("phListBox").innerHTML = '<p class="a-empty">Loading...</p>';
+    try {
+      const res = await fetch(WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "get_photos" }) });
+      if (!res.ok) throw new Error("Request failed");
+      const r = await res.json();
+      if (r.status !== "success" || !Array.isArray(r.photos)) throw new Error("Bad response");
+      photos = r.photos;
+      renderPhotos();
+    } catch (err) {
+      $("phListBox").innerHTML = '<p class="a-empty">Unable to load photos. Try Refresh.</p>';
+    }
+  }
+
+  function renderPhotos() {
+    const order = [];
+    const groups = {};
+    photos.forEach((p, idx) => {
+      if (!groups[p.event]) { groups[p.event] = []; order.push(p.event); }
+      groups[p.event].push(p);
+      groups[p.event].last = idx;
+    });
+    order.sort((x, y) => groups[y].last - groups[x].last);
+
+    $("phEvents").innerHTML = order.map((e) => '<option value="' + esc(e) + '">').join("");
+
+    if (!photos.length) {
+      $("phListBox").innerHTML = '<p class="a-empty">No photos uploaded yet.</p>';
+      return;
+    }
+    $("phListBox").innerHTML = order.map((ev) =>
+      '<div class="ph-group"><h4>' + esc(ev) + " <small>(" + groups[ev].length + ')</small></h4><div class="ph-list">' +
+      groups[ev].map((p) =>
+        '<div class="ph-card"><img loading="lazy" src="' + driveThumb(p.fileId, 300) + '" alt="">' +
+        "<div>" + esc(p.caption || "—") +
+        '<button class="a-del" data-row="' + p.row + '" data-file="' + esc(p.fileId) + '">Delete</button></div></div>'
+      ).join("") + "</div></div>"
+    ).join("");
+  }
+
+  $("phListBox").addEventListener("click", async (e) => {
+    const b = e.target.closest(".a-del");
+    if (!b) return;
+    if (!confirm("Delete this photo?\nThis cannot be undone.")) return;
+    b.disabled = true;
+    try {
+      const r = await api("admin_delete_photo", { row: Number(b.dataset.row), fileId: b.dataset.file });
+      if (r.status === "unauthorized") { showLogin(); say(r.message, false); return; }
+      if (r.status !== "success") alert(r.message || "Could not delete.");
+      loadPhotos();
+    } catch (err) {
+      alert("Network error. Please try again.");
+      b.disabled = false;
+    }
   });
 
   /* ---------- start ---------- */
