@@ -9,6 +9,8 @@ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYjW0GvehtZUmYMLDY
 const ADMIN_PAGE = "admin.html";
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Lite mode (theme.js එකෙන් දානවා): බර effects (blobs, බුබුළු, lens...) නැතුව වේගවත්ව ධාවනය වෙනවා */
+const LITE = document.documentElement.classList.contains("lite");
 
 /* =====================================================
    MEMBER SESSION HELPERS
@@ -335,6 +337,7 @@ if (loginForm) {
           email: result.email || emailOrUser,
           phone: result.phone || "",
           isAdmin: result.isAdmin === true,
+          isSuper: result.isSuper === true,
           remember
         };
         localStorage.setItem("ufc_member", JSON.stringify(userSession));
@@ -390,7 +393,7 @@ if (loginForm) {
      උඩට පාවෙන glass බුබුළු, තට්ටු කළාම jelly effect, ඇල කළාම blobs ගලනවා)
    ===================================================== */
 (function liquidScene() {
-  if (reduceMotion) return;
+  if (reduceMotion || LITE) return;
 
   const root = document.documentElement;
   const isPhone = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
