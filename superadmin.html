@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Unity For Children | Super Admin</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="superadmin.css">
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a class="brand" href="index.html"><span>★</span> <span class="society-name" style="color:#fff">Unity For Children</span></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">
+      <span class="menu-icon icon-menu">☰</span>
+      <span class="menu-icon icon-close">✕</span>
+    </button>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="superadmin.html" class="active">Super Admin</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero page-hero">
+    <div class="container">
+      <span class="eyebrow">Super Admin</span>
+      <h1>Control <em>Panel</em></h1>
+      <p>Manage admins, review activity and keep backups of <span class="society-name">Unity For Children</span>.</p>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="loginView">
+    <div class="container">
+      <div class="auth a-login">
+        <div class="a-lock">👑</div>
+        <form id="superForm" novalidate>
+          <label for="s-pw">Super admin password</label>
+          <input type="password" id="s-pw" autocomplete="current-password" placeholder="Enter super admin password">
+          <button class="btn btn-red" type="submit" id="loginBtn">Log in</button>
+          <div class="msg" id="loginMsg" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL -->
+  <section id="appView" class="hidden">
+    <div class="container">
+      <div class="a-top">
+        <h2>Overview</h2>
+        <div class="a-actions">
+          <button class="a-btn" id="refreshBtn" type="button">↻ Refresh</button>
+          <button class="a-btn solid" id="logoutBtn" type="button">Log out</button>
+        </div>
+      </div>
+
+      <div class="a-stats">
+        <div class="stat"><span>Members</span><b id="sMembers">–</b></div>
+        <div class="stat"><span>Events</span><b id="sEvents">–</b></div>
+        <div class="stat"><span>Photos</span><b id="sPhotos">–</b></div>
+        <div class="stat"><span>Admins</span><b id="sAdmins">–</b></div>
+      </div>
+
+      <!-- ADMINS -->
+      <div class="a-panel" id="adminsPanel">
+        <h3>👥 Admins</h3>
+        <p class="a-note" style="margin-top:0">These emails see the floating <b>Admin</b> button after they log in. Everyone shares one admin password, so to lock someone out, change the password below.</p>
+        <div id="adminList"><p class="a-empty">Loading...</p></div>
+        <form class="sa-form" id="addAdminForm" novalidate>
+          <input type="text" id="newAdmin" inputmode="email" autocomplete="off" placeholder="New admin email" maxlength="120">
+          <button class="a-btn solid" type="submit" id="addAdminBtn">➕ Add admin</button>
+        </form>
+        <div class="msg" id="adminMsg" role="status"></div>
+
+        <div class="sa-danger">
+          <h4>🔑 Admin password</h4>
+          <p class="a-note" style="margin:0 0 8px">Changing the password logs out every admin who is currently signed in.</p>
+          <form id="pwForm" novalidate>
+            <div class="sa-form">
+              <input type="password" id="pw1" autocomplete="new-password" placeholder="New admin password (min 8 characters)" maxlength="100">
+              <input type="password" id="pw2" autocomplete="new-password" placeholder="Repeat new password" maxlength="100">
+            </div>
+            <div class="sa-btns">
+              <button class="a-btn solid" type="submit" id="pwBtn">Change password</button>
+              <button class="a-btn" type="button" id="logoutAdminsBtn">Log out all admins now</button>
+            </div>
+          </form>
+          <div class="msg" id="pwMsg" role="status"></div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY LOG -->
+      <div class="a-panel" id="logPanel">
+        <div class="sa-actions-tools">
+          <h3 style="margin:0">📜 Activity log</h3>
+          <div class="a-actions">
+            <input type="text" id="logSearch" class="a-search" placeholder="Search the log...">
+            <button class="a-btn" id="logRefresh" type="button">↻ Refresh</button>
+            <button class="a-btn" id="logCsv" type="button">⬇ CSV</button>
+          </div>
+        </div>
+        <div class="a-wrap">
+          <table class="a-table sa-log">
+            <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead>
+            <tbody id="logBody"><tr><td colspan="4" class="a-empty">Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <p class="a-note" id="logNote"></p>
+      </div>
+
+      <!-- BACKUP -->
+      <div class="a-panel" id="backupPanel">
+        <h3>💾 Backup &amp; export</h3>
+        <p class="a-note" style="margin-top:0">A backup is a full copy of the Google Sheet saved in your Google Drive. It includes member passwords, so keep it private. The CSV export does not include passwords.</p>
+        <div class="sa-btns">
+          <button class="a-btn solid" id="backupBtn" type="button">☁ Create backup in Drive</button>
+          <button class="a-btn" id="membersCsvBtn" type="button">⬇ Download members CSV</button>
+        </div>
+        <div class="sa-result" id="backupResult" style="display:none"></div>
+        <div class="msg" id="backupMsg" role="status"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div><b class="society-name">Unity For Children</b><br>Rathmalana East, Kothalawala Pura<br>ufcrathmalana@gmail.com · +94 000 0000</div>
+    <div>© 2026 Unity For Children. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const TOKEN_KEY = "ufc_super_token";
+  let adminsList = [];
+  let logEntries = [];
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function msg(id, text, ok) {
+    const m = $(id);
+    m.className = "msg" + (text ? (ok ? " ok" : " err") : "");
+    m.textContent = text || "";
+  }
+  function fmtWhen(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? "–" : d.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  function csvCell(v) {
+    let s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function download(name, text) {
+    const blob = new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  async function api(action, extra) {
+    const token = sessionStorage.getItem(TOKEN_KEY) || "";
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      body: JSON.stringify(Object.assign({ action: action, token: token }, extra || {}))
+    });
+    if (!res.ok) throw new Error("Request failed");
+    const r = await res.json();
+    if (r.status === "unauthorized") { showLogin(); msg("loginMsg", r.message || "Session expired.", false); }
+    return r;
+  }
+
+  function showLogin() {
+    sessionStorage.removeItem(TOKEN_KEY);
+    $("appView").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+  }
+  function showApp() {
+    $("loginView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+  }
+
+  /* ---------- login / logout ---------- */
+  $("superForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pw = $("s-pw").value;
+    if (!pw) return msg("loginMsg", "Please enter the password.", false);
+    const btn = $("loginBtn");
+    btn.disabled = true;
+    msg("loginMsg", "Checking...", true);
+    try {
+      const res = await fetch(WEB_APP_URL, { method: "POST", body: JSON.stringify({ action: "super_login", password: pw }) });
+      if (!res.ok) throw new Error("Request failed");
+      const r = await res.json();
+      if (r.status === "success" && r.token) {
+        sessionStorage.setItem(TOKEN_KEY, r.token);
+        $("s-pw").value = "";
+        msg("loginMsg", "", true);
+        showApp();
+        loadAll();
+      } else {
+        msg("loginMsg", r.message || "Login failed.", false);
+      }
+    } catch (err) {
+      msg("loginMsg", "Network error. Please try again.", false);
+    }
+    btn.disabled = false;
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    try { await api("super_logout"); } catch (e) {}
+    showLogin();
+  });
+
+  /* ---------- load ---------- */
+  function loadAll() { loadOverview(); loadAdmins(); loadLog(); }
+  $("refreshBtn").addEventListener("click", loadAll);
+
+  async function loadOverview() {
+    try {
+      const r = await api("super_overview");
+      if (r.status !== "success") return;
+      $("sMembers").textContent = r.members;
+      $("sEvents").textContent = r.events;
+      $("sPhotos").textContent = r.photos;
+      $("sAdmins").textContent = r.admins;
+    } catch (e) {}
+  }
+
+  /* ---------- admins ---------- */
+  function renderAdmins() {
+    $("sAdmins").textContent = adminsList.length;
+    if (!adminsList.length) { $("adminList").innerHTML = '<p class="a-empty">No admin emails yet.</p>'; return; }
+    $("adminList").innerHTML = adminsList.map((em) =>
+      '<div class="sa-row"><span>' + esc(em) + '</span><button class="a-del" data-email="' + esc(em) + '">Remove</button></div>').join("");
+  }
+  async function loadAdmins() {
+    $("adminList").innerHTML = '<p class="a-empty">Loading...</p>';
+    try {
+      const r = await api("super_admins_get");
+      if (r.status !== "success") throw new Error("x");
+      adminsList = r.admins || [];
+      renderAdmins();
+    } catch (e) {
+      $("adminList").innerHTML = '<p class="a-empty">Unable to load admins. Try Refresh.</p>';
+    }
+  }
+  $("addAdminForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("newAdmin").value.trim();
+    if (!email) return msg("adminMsg", "Please enter an email address.", false);
+    $("addAdminBtn").disabled = true;
+    try {
+      const r = await api("super_admins_add", { email: email });
+      if (r.status === "success") { adminsList = r.admins; renderAdmins(); $("newAdmin").value = ""; msg("adminMsg", "Admin added.", true); loadLog(); }
+      else if (r.status !== "unauthorized") msg("adminMsg", r.message || "Could not add.", false);
+    } catch (err) { msg("adminMsg", "Network error. Please try again.", false); }
+    $("addAdminBtn").disabled = false;
+  });
+  $("adminList").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-email]");
+    if (!b) return;
+    if (!confirm("Remove " + b.dataset.email + " from the admin list?")) return;
+    b.disabled = true;
+    try {
+      const r = await api("super_admins_remove", { email: b.dataset.email });
+      if (r.status === "success") { adminsList = r.admins; renderAdmins(); msg("adminMsg", "Admin removed.", true); loadLog(); }
+      else if (r.status !== "unauthorized") { msg("adminMsg", r.message || "Could not remove.", false); loadAdmins(); }
+    } catch (err) { msg("adminMsg", "Network error. Please try again.", false); b.disabled = false; }
+  });
+
+  $("pwForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const a = $("pw1").value, b = $("pw2").value;
+    if (a.length < 8) return msg("pwMsg", "The password must be at least 8 characters.", false);
+    if (a !== b) return msg("pwMsg", "The two passwords do not match.", false);
+    if (!confirm("Change the admin password? Every admin will be logged out.")) return;
+    $("pwBtn").disabled = true;
+    try {
+      const r = await api("super_set_admin_password", { password: a });
+      if (r.status === "success") { $("pw1").value = ""; $("pw2").value = ""; msg("pwMsg", r.message, true); loadLog(); }
+      else if (r.status !== "unauthorized") msg("pwMsg", r.message || "Could not change.", false);
+    } catch (err) { msg("pwMsg", "Network error. Please try again.", false); }
+    $("pwBtn").disabled = false;
+  });
+  $("logoutAdminsBtn").addEventListener("click", async () => {
+    if (!confirm("Log out every admin who is signed in right now?")) return;
+    try {
+      const r = await api("super_logout_admins");
+      if (r.status === "success") { msg("pwMsg", r.message, true); loadLog(); }
+      else if (r.status !== "unauthorized") msg("pwMsg", r.message || "Failed.", false);
+    } catch (err) { msg("pwMsg", "Network error. Please try again.", false); }
+  });
+
+  /* ---------- activity log ---------- */
+  function renderLog() {
+    const q = $("logSearch").value.trim().toLowerCase();
+    const list = q ? logEntries.filter((x) => (x.actor + " " + x.action + " " + x.details).toLowerCase().indexOf(q) !== -1) : logEntries;
+    if (!list.length) {
+      $("logBody").innerHTML = '<tr><td colspan="4" class="a-empty">' + (logEntries.length ? "Nothing matches your search." : "No activity yet.") + "</td></tr>";
+    } else {
+      $("logBody").innerHTML = list.map((x) =>
+        "<tr><td>" + esc(fmtWhen(x.date)) + '</td><td><span class="sa-who ' + (x.actor === "super" ? "super" : "") + '">' + esc(x.actor) + "</span></td><td>" +
+        esc(x.action) + "</td><td>" + esc(x.details) + "</td></tr>").join("");
+    }
+    $("logNote").textContent = "Showing " + list.length + " of the latest " + logEntries.length + " entries.";
+  }
+  async function loadLog() {
+    $("logBody").innerHTML = '<tr><td colspan="4" class="a-empty">Loading...</td></tr>';
+    try {
+      const r = await api("super_log", { limit: 200 });
+      if (r.status !== "success") throw new Error("x");
+      logEntries = r.entries || [];
+      renderLog();
+    } catch (e) {
+      $("logBody").innerHTML = '<tr><td colspan="4" class="a-empty">Unable to load the log. Try Refresh.</td></tr>';
+    }
+  }
+  $("logRefresh").addEventListener("click", loadLog);
+  $("logSearch").addEventListener("input", renderLog);
+  $("logCsv").addEventListener("click", () => {
+    if (!logEntries.length) return;
+    const lines = [["When", "Who", "Action", "Details"].map(csvCell).join(",")]
+      .concat(logEntries.map((x) => [x.date, x.actor, x.action, x.details].map(csvCell).join(",")));
+    download("ufc-activity-log.csv", lines.join("\n"));
+  });
+
+  /* ---------- backup / export ---------- */
+  $("backupBtn").addEventListener("click", async () => {
+    $("backupBtn").disabled = true;
+    msg("backupMsg", "Creating the backup... this can take a few seconds.", true);
+    try {
+      const r = await api("super_backup");
+      if (r.status === "success") {
+        msg("backupMsg", "", true);
+        $("backupResult").style.display = "block";
+        $("backupResult").innerHTML = "✅ <b>" + esc(r.name) + '</b> saved in your Google Drive.<br><a href="' + esc(r.url) + '" target="_blank" rel="noopener">Open the backup</a>';
+        loadLog();
+      } else if (r.status !== "unauthorized") msg("backupMsg", r.message || "Backup failed.", false);
+    } catch (err) { msg("backupMsg", "Network error. Please try again.", false); }
+    $("backupBtn").disabled = false;
+  });
+  $("membersCsvBtn").addEventListener("click", async () => {
+    $("membersCsvBtn").disabled = true;
+    try {
+      const r = await api("super_members_csv");
+      if (r.status === "success") { download("ufc-members.csv", r.csv); msg("backupMsg", r.count + " members exported (no passwords).", true); loadLog(); }
+      else if (r.status !== "unauthorized") msg("backupMsg", r.message || "Export failed.", false);
+    } catch (err) { msg("backupMsg", "Network error. Please try again.", false); }
+    $("membersCsvBtn").disabled = false;
+  });
+
+  /* ---------- start ---------- */
+  if (sessionStorage.getItem(TOKEN_KEY)) { showApp(); loadAll(); } else { showLogin(); }
+})();
+</script>
+</body>
+</html>
