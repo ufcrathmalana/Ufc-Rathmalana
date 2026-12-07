@@ -30,7 +30,20 @@
   }
   function effectiveLite(s) { return s === "on" || (s === "auto" && autoLite()); }
   var liteNow = effectiveLite(liteSetting());
-  if (liteNow) root.classList.add("lite");
+  if (liteNow) {
+    root.classList.add("lite");
+    /* script.js එක "reduced motion" කියලා හිතන්න සලස්වනවා → ඒකේ බර effects (බුබුළු, දිය රැල්ල, lens, spotlight)
+       පටන්ම ගන්නේ නැහැ. ඒ නිසා script.js වෙනස් කරන්න ඕන නැහැ. */
+    var realMM = window.matchMedia.bind(window);
+    window.matchMedia = function (q) {
+      if (/prefers-reduced-motion\s*:\s*reduce/.test(String(q))) {
+        return { matches: true, media: String(q), onchange: null,
+          addListener: function () {}, removeListener: function () {},
+          addEventListener: function () {}, removeEventListener: function () {}, dispatchEvent: function () { return false; } };
+      }
+      return realMM(q);
+    };
+  }
 
   function saved() {
     try { var t = localStorage.getItem(KEY); if (t) return t; } catch (e) {}
@@ -101,4 +114,28 @@
   }
 
   if (document.body) build(); else document.addEventListener("DOMContentLoaded", build);
+})();
+
+
+/* =====================================================
+   SUPER ADMIN BUTTON (👑)  –  Super admin email එකෙන් login වුණාම පමණක්
+   මේක පෙන්වීම පමණයි. ඇත්තටම ප්‍රවේශය server එකේ super password එකෙන් පාලනය වෙනවා
+   ===================================================== */
+(function superFab() {
+  function add() {
+    if (location.pathname.toLowerCase().indexOf("superadmin") !== -1) return;
+    var u = null;
+    try { u = JSON.parse(localStorage.getItem("ufc_member") || "null"); } catch (e) {}
+    if (!(u && u.isSuper === true)) return;
+    if (document.querySelector(".super-fab")) return;
+    var n = document.querySelectorAll(".dashboard-fab,.admin-fab").length;       // අනිත් බටන් වලට උඩින් තියන්න
+    var a = document.createElement("a");
+    a.href = "superadmin.html";
+    a.className = "super-fab pos" + Math.min(n, 2);
+    a.setAttribute("aria-label", "Open Super Admin");
+    a.title = "Super Admin";
+    a.textContent = "👑";
+    document.body.appendChild(a);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
 })();
